@@ -1,0 +1,65 @@
+/* The teaser's surfaces, after docs/concepts/concept-i-teaser.html: the faceplate, the panel,
+   the captions. Static rules only: anything that moves is driven from the frame in React. */
+
+.stage { position: absolute; inset: 0; overflow: hidden; background: var(--page); color: var(--ink); font-family: var(--f-ui); }
+
+.cap { position: absolute; font-weight: 700; letter-spacing: -0.025em; line-height: 1.04; }
+.cap div { will-change: transform; }
+
+/* The faceplate: design/mark/faceplate.svg, dark in both themes. 672 x 224 at scale 1. */
+.plate { position: absolute; width: 672px; height: 224px; border-radius: 24px; background: linear-gradient(var(--plate-hi), var(--plate-lo)); box-shadow: 0 0 0 2px var(--plate-edge), inset 0 0 0 3px rgba(255, 255, 255, .08), 0 40px 80px -30px rgba(0, 0, 0, .6); transform-origin: 0 0; }
+.plate .slot { position: absolute; left: 48px; top: 68px; width: 424px; height: 24px; border-radius: 12px; background: var(--plate-slot); }
+.plate .fill { position: absolute; left: 6px; top: 6px; height: 12px; border-radius: 6px; background: var(--plate-fill); }
+.plate .lens { position: absolute; right: 70px; top: 52px; width: 56px; height: 56px; border-radius: 50%; background: #0b0b0a; display: grid; place-items: center; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .6); }
+.plate .lens i { width: 30px; height: 30px; border-radius: 50%; background: var(--led-off-plate); box-shadow: inset 0 2px 2px rgba(255, 255, 255, .5), inset 0 -2px 2px rgba(0, 0, 0, .25); }
+.plate .lens i[data-led="ok"] { background: var(--led-ok-plate); box-shadow: inset 0 2px 2px rgba(255, 255, 255, .5), 0 0 18px rgba(63, 220, 108, .35); }
+.plate .lens i[data-led="dl"] { background: var(--led-dl-plate); box-shadow: inset 0 2px 2px rgba(255, 255, 255, .5), 0 0 18px rgba(255, 106, 46, .35); }
+.plate .word { position: absolute; left: 48px; bottom: 50px; font: 800 31px var(--f-ui); letter-spacing: -0.02em; color: #8a857c; }
+.plate .used { position: absolute; right: 200px; bottom: 58px; white-space: nowrap; font: 21px var(--f-ro); color: #a29e95; }
+.plate .state { position: absolute; right: 98px; bottom: 58px; transform: translateX(50%); white-space: nowrap; font: 21px var(--f-ro); letter-spacing: .06em; color: #c9c5bb; }
+
+/* The panel, simplified: the faceplate, the title, the button, the projects. 520 wide at scale 1. */
+.panel { position: absolute; width: 520px; padding: 12px; border-radius: 26px; background: var(--surface); box-shadow: var(--pop-shadow); transform-origin: 0 0; }
+.panel .plate { position: relative; width: 496px; height: 166px; border-radius: 18px; }
+.panel .plate .slot { left: 36px; top: 50px; width: 318px; height: 18px; }
+.panel .plate .fill { left: 4px; top: 4px; height: 10px; }
+.panel .plate .lens { right: 52px; top: 38px; width: 42px; height: 42px; }
+.panel .plate .lens i { width: 22px; height: 22px; }
+.panel .plate .word { left: 36px; bottom: 38px; font-size: 23px; }
+.panel .plate .used { right: 142px; bottom: 43px; font-size: 15.5px; }
+.panel .plate .state { right: 73px; bottom: 43px; font-size: 15.5px; }
+.panel h3 { margin: 26px 18px 4px; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.panel .body { margin: 0 18px; font-size: 22px; line-height: 1.4; color: var(--ink-2); }
+.panel .btn { margin: 22px 18px 20px; height: 66px; border-radius: 16px; background: var(--ink); color: var(--surface); display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 25px; font-weight: 600; }
+.panel .btn svg { width: 26px; height: 26px; }
+.panel .list { background: var(--sunken); border-radius: 18px; padding: 18px 16px 8px; }
+.panel .list header { display: flex; justify-content: space-between; padding: 0 8px 8px; font: 600 18px var(--f-ui); letter-spacing: .12em; color: var(--ink-2); text-transform: uppercase; }
+.panel .list header span:last-child { font-family: var(--f-ro); letter-spacing: 0; }
+.panel .row { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: center; padding: 10px 8px; }
+.panel .row svg { width: 30px; height: 30px; color: var(--ink-2); }
+.panel .row b { display: block; font-size: 23px; font-weight: 500; }
+.panel .row span { font-size: 19px; color: var(--ink-2); }
+.panel .row .live { font: 17px var(--f-ro); letter-spacing: .05em; color: var(--ink-2); text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.panel .row .live .led { width: 20px; height: 20px; }
+.panel .row .live .led::after { width: 10px; height: 10px; }
+
+/* The two ways that fail: a window each, with a meter and a readout. */
+.card { position: absolute; width: 640px; border-radius: 22px; background: var(--raised); box-shadow: var(--win-shadow); padding: 36px 40px; }
+.card h4 { margin: 0; position: relative; display: inline-block; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.card h4 s { position: absolute; left: -6px; top: 52%; height: 4px; border-radius: 2px; background: var(--ink); }
+.card p { margin: 14px 0 0; font-size: 25px; line-height: 1.4; color: var(--ink-2); }
+.card .meter { margin-top: 30px; height: 18px; border-radius: 9px; background: var(--track); position: relative; overflow: hidden; }
+.card .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: var(--ink-3); }
+.card .ro { margin-top: 18px; font: 24px var(--f-ro); letter-spacing: .04em; color: var(--ink-2); }
+
+/* The price: bars that grow with the people. */
+.bars { position: absolute; display: grid; gap: 34px; }
+.bars .b { display: grid; grid-template-columns: 330px 1fr; align-items: center; gap: 30px; font-size: 32px; font-weight: 700; }
+.bars .b small { display: block; margin-top: 4px; font: 22px var(--f-ro); color: var(--ink-2); font-weight: 400; }
+.bars .t { height: 56px; border-radius: 12px; background: var(--track); position: relative; }
+.bars .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; background: var(--ink-3); }
+.bars .t.us i { background: var(--ink); }
+.bars .t em { position: absolute; left: calc(var(--w) + 24px); top: 50%; transform: translateY(-50%); font: normal 26px var(--f-ro); color: var(--ink-2); white-space: nowrap; }
+
+.cmd { position: absolute; padding: 26px 38px; border-radius: 18px; background: var(--sunken); font: 32px var(--f-ro); color: var(--ink); white-space: nowrap; }
+.url { position: absolute; font: 700 38px var(--f-ui); color: var(--ink-2); }

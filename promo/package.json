@@ -1,0 +1,28 @@
+{
+  "name": "floppy-promo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Floppy's teaser, made with Motio (DECISIONS #35)",
+  "scripts": {
+    "dev": "motio dev src/index.ts",
+    "render": "node render.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@motiojs/fonts": "link:../../motio/packages/fonts",
+    "@motiojs/motio": "link:../../motio/packages/motio",
+    "@motiojs/transitions": "link:../../motio/packages/transitions",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@motiojs/bundler": "link:../../motio/packages/bundler",
+    "@motiojs/cli": "link:../../motio/packages/cli",
+    "@motiojs/renderer": "link:../../motio/packages/renderer",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}
