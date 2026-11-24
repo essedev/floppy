@@ -1,14 +1,14 @@
 ---
 // The landing page in one language, on its own layout (layouts/LandingLayout.astro): the
-// hero, who it is for, what teams use it for and where it does not fit, how it works in plain
-// words, storage and price, licenses and hosting, install on a faceplate panel, and links on.
+// hero, the teaser video, who it is for, what teams use it for and where it does not fit, how it
+// works in three plain steps, storage and price, licenses and hosting, install on a faceplate
+// panel, and links on.
 // Technical detail and tables live in the docs, one link away from each section. Sections
 // alternate between the page and the surface tone so the page reads as one object in bands.
 import { brand, type Lang } from '@/brand';
 import { landing } from '@/i18n/landing';
 import { localePath } from '@/lib/locale';
 import LandingLayout from '@/layouts/LandingLayout.astro';
-import Diagram from './Diagram.astro';
 import Hero from './Hero.astro';
 
 interface Props {
@@ -24,6 +24,26 @@ const installLine = `brew install --cask ${brand.caskRef}`;
 
 <LandingLayout lang={lang} title={t.pageTitle} description={t.description}>
   <Hero lang={lang} />
+
+  <section class="fx-band fx-band-video" aria-label={t.video.label}>
+    <div class="fx-wrap">
+      <figure class="fx-video">
+        <video
+          src={`/video/teaser-${lang}.mp4`}
+          poster={`/video/teaser-${lang}.jpg`}
+          width="1920"
+          height="1080"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label={t.video.label}
+        ></video>
+        <figcaption class="readout">{t.video.caption}</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <section class="fx-band fx-band-alt" aria-labelledby="fx-who">
     <div class="fx-wrap fx-split">
@@ -83,7 +103,17 @@ const installLine = `brew install --cask ${brand.caskRef}`;
         <h2 id="fx-how">{t.howTitle}</h2>
         <p class="fx-lead">{t.howLead}</p>
       </div>
-      <Diagram t={t.diagram} />
+      <ol class="fx-steps">
+        {
+          t.steps.map((s, i) => (
+            <li>
+              <p class="readout">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
       <p class="fx-after">
         <a href={localePath(lang, '/how-it-works/')}>{t.howMore}</a>
       </p>
@@ -171,6 +201,15 @@ const installLine = `brew install --cask ${brand.caskRef}`;
 </LandingLayout>
 
 <script>
+  // The teaser plays by itself, muted; with reduced motion it stays on its poster with controls.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const video of document.querySelectorAll<HTMLVideoElement>('.fx-video video')) {
+      video.removeAttribute('autoplay');
+      video.pause();
+      video.controls = true;
+    }
+  }
+
   // Copy the install line; the button says so for a moment, and a live region tells screen
   // readers. Without the Clipboard API the line stays selectable by hand.
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
@@ -376,6 +415,49 @@ const installLine = `brew install --cask ${brand.caskRef}`;
     border-radius: 2px;
     background: var(--ink-3);
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.3);
+  }
+
+  /* The teaser: the video's own frame, at full column width; still for reduced motion. */
+  .fx-band-video {
+    padding-block: 0 clamp(3.5rem, 2rem + 5vw, 6.5rem);
+    border-top: 0;
+  }
+  .fx-video {
+    margin: 0;
+  }
+  .fx-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    background: var(--page);
+    box-shadow: var(--win-shadow);
+  }
+  .fx-video figcaption {
+    margin-top: 0.9rem;
+  }
+
+  /* How it works: three numbered steps side by side on a wide screen. */
+  .fx-steps {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 50rem) {
+    .fx-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+    }
+  }
+  .fx-steps h3 {
+    margin-top: 0.6rem;
+  }
+  .fx-steps p:last-child {
+    max-width: 24rem;
+    margin-top: 0.5rem;
+    color: var(--ink-2);
   }
 
   /* Cost: one figure in Departure Mono, then the comparison and the hidden cost. */

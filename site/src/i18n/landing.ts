@@ -1,7 +1,9 @@
 // Strings of the landing page in both languages. The product name, the cask and the links
 // come from brand.ts. The site describes the finished product (site/README.md); the landing
-// speaks in plain benefits and leaves the technical detail and the tables to the docs. Its
-// few numbers come from docs/ARCHITECTURE.md: change them there first, then here.
+// speaks to the people who will use the disk, in their words: what they get, not how it is
+// built. Technical words appear only where they help whoever sets it up (storage, server,
+// licenses), and the detail lives in the docs. Its few numbers come from docs/ARCHITECTURE.md:
+// change them there first, then here.
 
 import { brand, type Lang } from '@/brand';
 
@@ -20,6 +22,12 @@ interface Benefit {
 interface UseCase {
   title: string;
   who: string;
+  text: string;
+}
+
+/** One step of how it works, in plain words. */
+interface Step {
+  title: string;
   text: string;
 }
 
@@ -42,6 +50,8 @@ export interface LandingStrings {
     /** Names of the LED states, for the legend. */
     states: Record<LedState, string>;
   };
+  /** The teaser video: its accessible description and the line under it. */
+  video: { label: string; caption: string };
   whoTitle: string;
   whoLead: string;
   benefits: [Benefit, Benefit, Benefit];
@@ -52,27 +62,8 @@ export interface LandingStrings {
   notFit: string[];
   howTitle: string;
   howLead: string;
+  steps: [Step, Step, Step];
   howMore: string;
-  diagram: {
-    label: string;
-    mac: string;
-    finder: string;
-    app: string;
-    vm: string;
-    vmSub: string;
-    /** The subtitle where the wide diagram has room. */
-    vmSubLong: string;
-    smb: string;
-    controlPlane: string;
-    controlPlaneSub: string;
-    meta: string;
-    metaSub: string;
-    s3: string;
-    s3Sub: string;
-    edgeData: string;
-    edgeMeta: string;
-    edgeCtl: string;
-  };
   costTitle: string;
   costLead: string;
   costReadout: string;
@@ -100,123 +91,108 @@ export interface LandingStrings {
 export const landing: Record<Lang, LandingStrings> = {
   en: {
     pageTitle: 'A shared disk for big files',
-    description: `${name} is a shared disk for teams on Macs: it shows up in the Finder, the files live in an S3 bucket you choose, and what you open stays on the Mac. Tuned for video. Open source, on your own server.`,
-    lead: `${name} mounts like an external drive on every Mac of the team. The files live in your own storage: a video starts playing while it arrives, and once opened it stays on the Mac and scrubs as if it were local.`,
+    description: `${name} is a shared disk for teams on Macs: the team's files show up in the Finder on every Mac, and only what you open takes space on yours. Made for video. Open source.`,
+    lead: `The team's projects live in the cloud and show up on every Mac as a normal disk. Open a file and it is there: what you open stays on your Mac, everything else takes no space.`,
     installCta: 'Install',
-    docsCta: 'Read the docs',
-    requirements: 'Apple Silicon · macOS 13 or later · no administrator rights · no kernel extension',
+    docsCta: 'How it works',
+    requirements: 'For Macs with Apple Silicon · macOS 13 or later',
     faceplate: {
-      label: `The ${name} faceplate: a slot that fills with what this Mac keeps, 48.2 of 100 GB, and an LED for the state of the disk.`,
-      caption: 'The faceplate of the menu bar app: the slot fills with what this Mac keeps, the LED shows what the disk is doing.',
+      label: `The ${name} faceplate: a slot that fills with what this Mac keeps, 48.2 of 100 GB, and a light for the state of the disk.`,
+      caption: 'The app in the menu bar: the slot fills with what this Mac keeps, the light says what the disk is doing.',
       plateOk: 'CONNECTED',
       states: { ok: 'Connected', dl: 'Downloading', err: 'Unreachable', off: 'Off' },
     },
+    video: {
+      label: `A 20-second video: a team shares 3 TB of video but a Mac has 512 GB; ${name} keeps on the Mac only the project you open, shows the disk in the Finder, and costs the storage, not the people.`,
+      caption: '20 seconds, no sound.',
+    },
     whoTitle: 'For teams on Macs that share big files',
-    whoLead: 'Studios and small teams who keep their work on their own storage and want it on every Mac as a plain disk. Tuned for video, where files are large and the timeline jumps around.',
+    whoLead: 'Video, photos, design projects: work that is too big for every Mac to hold, and that everyone needs to open.',
     benefits: [
       {
-        title: 'A disk in the Finder',
-        text: 'Every app opens files in place, at the same path on every Mac. Nobody syncs, uploads or learns what a bucket is.',
-        readout: brand.volume,
+        title: 'The same disk on every Mac',
+        text: 'Everyone sees the same folders in the Finder. A file a colleague copies shows up on your Mac in under a second, no syncing, no sending links.',
+        readout: 'New files in 0.6 s',
         more: { path: '/introduction/', label: 'What it does' },
       },
       {
-        title: 'Fast for what you use',
-        text: 'Only what you open is downloaded, and it stays on the Mac. Make a project available before you start, free it when you are done.',
-        readout: 'A clip on the Mac jumps in 0-3 ms',
-        more: { path: '/how-it-works/', label: 'How the cache works' },
+        title: 'Space only for what you open',
+        text: 'Projects stay in the cloud. When you open one, it stays on your Mac and opens at once next time; when your space runs low, the copies you used least make room by themselves.',
+        readout: '3 TB on a 512 GB Mac',
+        more: { path: '/how-it-works/', label: 'How the copies work' },
       },
       {
-        title: 'One disk for the whole team',
-        text: 'A new file shows up on every Mac in a moment, and folders open at once. Without a network you can still browse and open what is on the Mac.',
-        readout: '300 files listed in a quarter of a second',
-        more: { path: '/how-it-works/#when-the-network-drops', label: 'Offline and sharing' },
+        title: 'Opens in the apps you use',
+        text: 'CapCut, Final Cut and the Finder open files where they are, at the same place on every Mac. A video starts playing while it arrives.',
+        readout: 'Nothing to download first',
+        more: { path: '/how-it-works/#when-the-network-drops', label: 'Without internet, and together' },
       },
     ],
     usesTitle: 'What teams use it for',
-    usesLead: 'Anything big that a team opens more often than it writes.',
+    usesLead: 'Anything big that a team opens more often than it changes.',
     uses: [
       {
         title: 'Video editing',
         who: 'Editors, production teams',
-        text: 'Cut in CapCut, Final Cut or Premiere with the media on the disk. Large clips stream and stay on the Mac, so scrubbing stays smooth. This is what it is tuned for.',
+        text: 'Cut in CapCut or Final Cut with the footage on the disk. A clip starts while it arrives and then stays on your Mac, so moving along the timeline stays smooth.',
       },
       {
         title: 'Photo shoots and libraries',
         who: 'Photographers, studios',
-        text: 'Keep every shoot on the shared disk and open the RAW files from any Mac. Catalogs stay on each Mac, the photos in one place.',
+        text: 'Every shoot on the shared disk, the RAW files open from any Mac. Each person keeps their catalog, the photos are in one place.',
       },
       {
         title: 'Design, 3D and architecture',
         who: 'Design and architecture studios',
-        text: 'Heavy project files, models, textures and renders, in one copy on your storage. Each person keeps on the Mac what they work on.',
-      },
-      {
-        title: 'Audio and music',
-        who: 'Producers, sound designers',
-        text: 'Sample libraries, stems and session audio on the shared disk. Large audio files are read from the network once, then from the Mac.',
+        text: 'Heavy project files, models, textures and renders, kept once for the whole team. Each person keeps on the Mac what they are working on.',
       },
       {
         title: 'A shared archive',
         who: 'Any team',
-        text: 'Finished projects on your own bucket instead of a cloud drive priced per seat. You pay for the storage, not for the people.',
+        text: 'Finished projects in one place everyone can open, instead of drives on a shelf or a cloud priced per person.',
       },
     ],
     notFitTitle: 'Where it does not fit',
     notFit: [
-      'Thousands of tiny files written at once: each new file costs about 0.2 s of round trips to the server and the bucket.',
-      `Windows and Linux desktops: ${name} is for macOS.`,
-      'Working fully offline: without a network the disk is read-only.',
-      'Permissions per person or per folder: whoever has the disk sees everything.',
+      'Thousands of tiny files saved at once, like code or app caches: each one takes a moment to save.',
+      `Windows and Linux computers: ${name} is for Macs.`,
+      'Working without internet: you can open what is already on your Mac, but not save.',
+      'Permissions per folder: whoever has a disk sees all of it.',
     ],
     howTitle: 'How it works',
-    howLead: `${name} runs out of sight on each Mac and shows the disk in the Finder, with no kernel extension and no administrator password. The files live in your bucket; the list of files lives on a small server, with a copy on every Mac so folders open at once.`,
-    howMore: 'The full picture, with the numbers',
-    diagram: {
-      label: `Diagram: on each Mac the Finder shows the ${name} disk, served on a private link from ${name} on the same Mac, which keeps the cache and a copy of the file list; the files go to your S3 bucket, changes to the file list go to one server for the team, and the app signs in with the control plane.`,
-      mac: 'Each Mac',
-      finder: 'Finder',
-      app: `${name}.app`,
-      vm: name,
-      vmSub: 'cache · file list copy',
-      vmSubLong: 'the cache and a copy of the file list',
-      smb: 'private link',
-      controlPlane: 'Sign-in',
-      controlPlaneSub: 'access per Mac',
-      meta: 'File list',
-      metaSub: 'one server for the team',
-      s3: 'Your bucket',
-      s3Sub: 'the files',
-      edgeData: 'files',
-      edgeMeta: 'changes',
-      edgeCtl: 'sign-in',
-    },
-    costTitle: 'Your storage, no per-seat price',
-    costLead: 'Use any S3-compatible storage. A team pays for the storage and one small server, however many people use the disk.',
-    costReadout: '3 TB for any team size: about €40-55 a month',
-    costCompare: `LucidLink and SpaceFS do the same job, priced per person and with permissions per folder. ${name} has neither the price nor the permissions.`,
-    costHidden: 'What it does cost is the time to run it, which pays off with more people, more data, or data that must stay on your own infrastructure.',
-    costMore: 'Costs and alternatives, in detail',
+    howLead: `${name} runs quietly in the menu bar. Nobody on the team needs to know more than this.`,
+    steps: [
+      { title: 'The files live in the cloud', text: 'In storage your team chooses, one copy for everyone.' },
+      { title: `${name} shows them in the Finder`, text: 'On every Mac, as one disk with the same folders.' },
+      { title: 'What you open stays on your Mac', text: 'So it opens at once next time, and the rest takes no space.' },
+    ],
+    howMore: 'The details, for whoever sets it up',
+    costTitle: 'Pay for the storage, not for the people',
+    costLead: 'The files live in cloud storage your team picks. You pay for the space and one small server, however many people use the disk.',
+    costReadout: '3 TB for a team of any size: about €40-55 a month',
+    costCompare: 'Shared drives priced per person cost more with every colleague who joins. Here a new colleague costs nothing.',
+    costHidden: 'What it does take is someone to set it up and keep an eye on it: worth it with more people, more data, or files that must stay on storage you control.',
+    costMore: 'Costs, in detail',
     openTitle: 'Open source, on your own server',
     openSource: {
       title: 'Open source',
-      text: 'The app and the command are MIT. The control plane is AGPL-3.0: offer a modified copy as a service and you share the changes.',
+      text: 'The code is public and free to use. The app is MIT; the server is AGPL-3.0, so whoever offers a changed copy as a service shares the changes.',
       readout: 'MIT · AGPL-3.0',
       more: 'Licenses',
     },
     hosting: {
       title: 'On your own server',
-      text: 'One server with Docker Compose runs it for the whole team, with a guide from the empty machine to the first disk. It works with any S3 storage, so you are tied to no provider.',
-      readout: 'Docker Compose · any S3',
-      more: 'Self-hosting',
+      text: 'Whoever sets it up needs one server with Docker and any S3-compatible storage, and follows a guide from the empty machine to the first disk.',
+      readout: 'Docker Compose · any S3 storage',
+      more: 'Self-hosting guide',
     },
     installTitle: 'Install',
-    installText: 'One Homebrew cask. On first start the app signs you in through the browser and mounts the disk.',
+    installText: 'Paste this line in Terminal. Then sign in with the email your team invited, and the disk appears in the Finder.',
     installCopy: 'Copy',
     installCopied: 'Copied',
     installRequirements: [
-      'Apple Silicon, macOS 13 or later.',
-      'Homebrew, which asks for administrator rights once, to install itself.',
+      'A Mac with Apple Silicon, macOS 13 or later.',
+      'Homebrew, the free installer for Mac apps: it asks for your password once, to install itself.',
       'About a minute and a half to the disk in the Finder.',
     ],
     installMore: 'The install, step by step',
@@ -224,133 +200,118 @@ export const landing: Record<Lang, LandingStrings> = {
     links: {
       docs: 'Introduction',
       how: 'How it works',
-      costs: 'Costs and alternatives',
+      costs: 'Costs',
       selfHosting: 'Self-hosting',
       licenses: 'Licenses',
       github: 'GitHub',
     },
     otherLanguage: 'Italiano',
-    footer: `${name}: the app and the command under MIT, the control plane under AGPL-3.0.`,
+    footer: `${name}: the app under MIT, the server under AGPL-3.0.`,
   },
   it: {
     pageTitle: 'Un disco condiviso per file grandi',
-    description: `${name} è un disco condiviso per gruppi che lavorano su Mac: compare nel Finder, i file stanno in un bucket S3 che scegli tu, e quello che apri resta sul Mac. Pensato per il video. Open source, sul tuo server.`,
-    lead: `${name} si monta come un disco esterno su ogni Mac del gruppo. I file stanno nel tuo spazio: un video parte mentre arriva, e una volta aperto resta sul Mac e scorre come se fosse in locale.`,
+    description: `${name} è un disco condiviso per i gruppi che lavorano su Mac: i file del team compaiono nel Finder su ogni Mac, e sul tuo occupa spazio solo quello che apri. Pensato per il video. Open source.`,
+    lead: `I progetti del team stanno nel cloud e su ogni Mac compaiono come un disco qualsiasi. Apri un file ed è lì: quello che apri resta sul Mac, il resto non occupa spazio.`,
     installCta: 'Installa',
-    docsCta: 'Leggi la documentazione',
-    requirements: 'Apple Silicon · macOS 13 o successivo · senza diritti di amministratore · senza estensioni del kernel',
+    docsCta: 'Come funziona',
+    requirements: 'Per Mac con Apple Silicon · macOS 13 o successivo',
     faceplate: {
-      label: `Il frontale di ${name}: una fessura che si riempie con quello che il Mac tiene, 48,2 GB su 100, e un LED per lo stato del disco.`,
-      caption: 'Il frontale dell’app nella barra dei menu: la fessura si riempie con quello che il Mac tiene, il LED dice cosa sta facendo il disco.',
+      label: `Il frontale di ${name}: una fessura che si riempie con quello che il Mac tiene, 48,2 GB su 100, e una luce per lo stato del disco.`,
+      caption: 'L’app nella barra dei menu: la fessura si riempie con quello che il Mac tiene, la luce dice cosa sta facendo il disco.',
       plateOk: 'COLLEGATO',
       states: { ok: 'Collegato', dl: 'Download', err: 'Non raggiungibile', off: 'Spento' },
     },
+    video: {
+      label: `Un video di 20 secondi: un team condivide 3 TB di video ma un Mac ne ha 512 GB; ${name} tiene sul Mac solo il progetto che apri, mostra il disco nel Finder, e costa lo spazio, non le persone.`,
+      caption: '20 secondi, senza audio.',
+    },
     whoTitle: 'Per gruppi su Mac che condividono file grandi',
-    whoLead: 'Studi e piccoli gruppi che tengono il lavoro nel proprio spazio e lo vogliono su ogni Mac come un disco qualsiasi. Pensato per il video, dove i file sono grandi e la timeline salta da un punto all’altro.',
+    whoLead: 'Video, foto, progetti di design: lavoro troppo grande perché ogni Mac lo tenga tutto, e che tutti devono poter aprire.',
     benefits: [
       {
-        title: 'Un disco nel Finder',
-        text: 'Ogni programma apre i file dove sono, allo stesso percorso su ogni Mac. Nessuno sincronizza, carica o deve sapere cos’è un bucket.',
-        readout: brand.volume,
+        title: 'Lo stesso disco su ogni Mac',
+        text: 'Tutti vedono le stesse cartelle nel Finder. Un file copiato da un collega compare sul tuo Mac in meno di un secondo, senza sincronizzare né mandare link.',
+        readout: 'File nuovi in 0,6 s',
         more: { path: '/introduction/', label: 'Cosa fa' },
       },
       {
-        title: 'Veloce su quello che usi',
-        text: 'Si scarica solo quello che apri, e resta sul Mac. Rendi disponibile un progetto prima di iniziare, liberalo quando hai finito.',
-        readout: 'Una clip sul Mac salta in 0-3 ms',
-        more: { path: '/how-it-works/', label: 'Come funziona la cache' },
+        title: 'Spazio solo per quello che apri',
+        text: 'I progetti restano nel cloud. Quando ne apri uno resta sul Mac e la volta dopo si apre subito; quando lo spazio finisce, le copie usate meno di recente fanno posto da sole.',
+        readout: '3 TB su un Mac da 512 GB',
+        more: { path: '/how-it-works/', label: 'Come funzionano le copie' },
       },
       {
-        title: 'Un disco per tutto il gruppo',
-        text: 'Un file nuovo compare su ogni Mac in un attimo, e le cartelle si aprono subito. Senza rete puoi ancora sfogliare e aprire quello che è sul Mac.',
-        readout: '300 file elencati in un quarto di secondo',
-        more: { path: '/how-it-works/#when-the-network-drops', label: 'Senza rete e in gruppo' },
+        title: 'Si apre nelle app che usi',
+        text: 'CapCut, Final Cut e il Finder aprono i file dove sono, nello stesso posto su ogni Mac. Un video parte mentre arriva.',
+        readout: 'Niente da scaricare prima',
+        more: { path: '/how-it-works/#when-the-network-drops', label: 'Senza internet, e in gruppo' },
       },
     ],
     usesTitle: 'Per cosa lo usano',
-    usesLead: 'Qualsiasi cosa pesante che un gruppo apre più spesso di quanto la scriva.',
+    usesLead: 'Qualsiasi cosa pesante che un gruppo apre più spesso di quanto la modifichi.',
     uses: [
       {
         title: 'Montaggio video',
         who: 'Montatori, produzioni',
-        text: 'Monta in CapCut, Final Cut o Premiere con il materiale sul disco. Le clip grandi arrivano in streaming e restano sul Mac, così scorrere la timeline resta fluido. È il caso per cui è pensato.',
+        text: 'Monta in CapCut o Final Cut con il girato sul disco. Una clip parte mentre arriva e poi resta sul Mac, così muoversi sulla timeline resta fluido.',
       },
       {
         title: 'Servizi e archivi fotografici',
         who: 'Fotografi, studi',
-        text: 'Ogni servizio sul disco condiviso, con i RAW apribili da qualsiasi Mac. I cataloghi restano su ogni Mac, le foto in un posto solo.',
+        text: 'Ogni servizio sul disco condiviso, con i RAW apribili da qualsiasi Mac. Ognuno tiene il suo catalogo, le foto stanno in un posto solo.',
       },
       {
         title: 'Design, 3D e architettura',
         who: 'Studi di design e di architettura',
-        text: 'File di progetto pesanti, modelli, texture e render, in una copia sola nel tuo spazio. Ognuno tiene sul Mac quello su cui lavora.',
-      },
-      {
-        title: 'Audio e musica',
-        who: 'Produttori, sound designer',
-        text: 'Librerie di campioni, stem e audio delle sessioni sul disco condiviso. I file audio grandi si leggono dalla rete una volta, poi dal Mac.',
+        text: 'File di progetto pesanti, modelli, texture e render, tenuti una volta sola per tutto il gruppo. Ognuno tiene sul Mac quello su cui lavora.',
       },
       {
         title: 'Un archivio condiviso',
         who: 'Qualsiasi gruppo',
-        text: 'I progetti finiti nel tuo bucket invece che in un cloud con prezzo a persona. Paghi lo spazio, non le persone.',
+        text: 'I progetti finiti in un posto che tutti possono aprire, invece che su dischi in uno scaffale o in un cloud con prezzo a persona.',
       },
     ],
     notFitTitle: 'Dove non va bene',
     notFit: [
-      'Migliaia di file minuscoli scritti tutti insieme: ogni file nuovo costa circa 0,2 s di andata e ritorno fra server e bucket.',
-      `Computer con Windows o Linux: ${name} è per macOS.`,
-      'Lavorare del tutto offline: senza rete il disco è in sola lettura.',
-      'Permessi per persona o per cartella: chi ha il disco vede tutto.',
+      'Migliaia di file minuscoli salvati tutti insieme, come codice o cache delle app: ognuno ci mette un momento a salvarsi.',
+      `Computer con Windows o Linux: ${name} è per Mac.`,
+      'Lavorare senza internet: puoi aprire quello che è già sul Mac, ma non salvare.',
+      'Permessi per cartella: chi ha un disco lo vede tutto.',
     ],
     howTitle: 'Come funziona',
-    howLead: `${name} lavora dietro le quinte su ogni Mac e mostra il disco nel Finder, senza estensioni del kernel e senza password di amministratore. I file stanno nel tuo bucket; l’elenco dei file sta su un piccolo server, con una copia su ogni Mac perché le cartelle si aprano subito.`,
-    howMore: 'Il quadro completo, con i numeri',
-    diagram: {
-      label: `Schema: su ogni Mac il Finder mostra il disco di ${name}, servito su un collegamento privato da ${name} sullo stesso Mac, che tiene la cache e una copia dell’elenco dei file; i file vanno nel tuo bucket S3, le modifiche all’elenco a un server per il gruppo, e l’app accede tramite il control plane.`,
-      mac: 'Ogni Mac',
-      finder: 'Finder',
-      app: `${name}.app`,
-      vm: name,
-      vmSub: 'cache · copia dell’elenco',
-      vmSubLong: 'la cache e una copia dell’elenco dei file',
-      smb: 'link privato',
-      controlPlane: 'Accesso',
-      controlPlaneSub: 'un permesso per Mac',
-      meta: 'Elenco dei file',
-      metaSub: 'un server per il gruppo',
-      s3: 'Il tuo bucket',
-      s3Sub: 'i file',
-      edgeData: 'file',
-      edgeMeta: 'modifiche',
-      edgeCtl: 'accesso',
-    },
-    costTitle: 'Il tuo spazio, nessun prezzo a persona',
-    costLead: 'Va bene qualsiasi spazio compatibile con S3. Un gruppo paga lo spazio e un piccolo server, qualunque sia il numero di persone che usano il disco.',
+    howLead: `${name} lavora in silenzio nella barra dei menu. Nessuno nel gruppo deve sapere più di questo.`,
+    steps: [
+      { title: 'I file stanno nel cloud', text: 'In uno spazio scelto dal team, una copia sola per tutti.' },
+      { title: `${name} li mostra nel Finder`, text: 'Su ogni Mac, come un disco solo con le stesse cartelle.' },
+      { title: 'Quello che apri resta sul Mac', text: 'Così la volta dopo si apre subito, e il resto non occupa spazio.' },
+    ],
+    howMore: 'I dettagli, per chi lo installa',
+    costTitle: 'Paghi lo spazio, non le persone',
+    costLead: 'I file stanno in uno spazio cloud scelto dal team. Paghi lo spazio e un piccolo server, qualunque sia il numero di persone che usano il disco.',
     costReadout: '3 TB per un gruppo di qualsiasi dimensione: circa 40-55 € al mese',
-    costCompare: `LucidLink e SpaceFS fanno lo stesso lavoro, con un prezzo a persona e permessi per cartella. ${name} non ha né l’uno né gli altri.`,
-    costHidden: 'Quello che costa davvero è il tempo per gestirlo, che conviene con più persone, più dati, o dati che devono restare sulla tua infrastruttura.',
-    costMore: 'Costi e alternative, nel dettaglio',
+    costCompare: 'I dischi condivisi con prezzo a persona costano di più a ogni collega che entra. Qui un collega nuovo non costa niente.',
+    costHidden: 'Quello che serve è qualcuno che lo installi e ci dia un’occhiata: conviene con più persone, più dati, o file che devono restare in uno spazio che controlli tu.',
+    costMore: 'I costi, nel dettaglio',
     openTitle: 'Open source, sul tuo server',
     openSource: {
       title: 'Open source',
-      text: 'L’app e il comando sono MIT. Il control plane è AGPL-3.0: chi ne offre una copia modificata come servizio condivide le modifiche.',
+      text: 'Il codice è pubblico e libero. L’app è MIT; il server è AGPL-3.0, così chi ne offre una copia modificata come servizio condivide le modifiche.',
       readout: 'MIT · AGPL-3.0',
       more: 'Licenze',
     },
     hosting: {
       title: 'Sul tuo server',
-      text: 'Un server con Docker Compose basta per tutto il gruppo, con una guida dalla macchina vuota al primo disco. Funziona con qualsiasi spazio S3, quindi non sei legato a un fornitore.',
-      readout: 'Docker Compose · qualsiasi S3',
-      more: 'Self-hosting',
+      text: 'A chi lo installa servono un server con Docker e uno spazio compatibile con S3, e una guida dalla macchina vuota al primo disco.',
+      readout: 'Docker Compose · qualsiasi spazio S3',
+      more: 'La guida al self-hosting',
     },
     installTitle: 'Installazione',
-    installText: 'Un cask di Homebrew. Al primo avvio l’app ti fa accedere dal browser e monta il disco.',
+    installText: 'Incolla questa riga nel Terminale. Poi accedi con l’email con cui il team ti ha invitato, e il disco compare nel Finder.',
     installCopy: 'Copia',
     installCopied: 'Copiato',
     installRequirements: [
-      'Apple Silicon, macOS 13 o successivo.',
-      'Homebrew, che chiede i diritti di amministratore una volta sola, per installare se stesso.',
+      'Un Mac con Apple Silicon, macOS 13 o successivo.',
+      'Homebrew, l’installatore gratuito delle app per Mac: chiede la password una volta sola, per installare se stesso.',
       'Circa un minuto e mezzo per avere il disco nel Finder.',
     ],
     installMore: 'L’installazione, passo per passo',
@@ -358,12 +319,12 @@ export const landing: Record<Lang, LandingStrings> = {
     links: {
       docs: 'Introduzione',
       how: 'Come funziona',
-      costs: 'Costi e alternative',
+      costs: 'Costi',
       selfHosting: 'Self-hosting',
       licenses: 'Licenze',
       github: 'GitHub',
     },
     otherLanguage: 'English',
-    footer: `${name}: l’app e il comando con licenza MIT, il control plane AGPL-3.0.`,
+    footer: `${name}: l’app con licenza MIT, il server AGPL-3.0.`,
   },
 };
