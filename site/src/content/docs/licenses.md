@@ -11,7 +11,7 @@ description: Which license covers which part, and the third-party software it sh
 |---|---|
 | The menu bar app | MIT |
 | The `%slug%` command and the VM setup | MIT |
-| The control plane (API and web admin) | AGPL-3.0 |
+| The control plane (API, meta service and web admin) | AGPL-3.0 |
 
 The app and the command run on your Macs and can be reused anywhere. The control plane is AGPL-3.0: if you run a modified version as a service for others, you share your changes under the same license.
 

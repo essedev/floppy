@@ -1,3 +1,11 @@
+This repository holds parts under different licenses:
+
+- server/, meta/ and web/ (the control plane) are under the GNU Affero General
+  Public License version 3, in the LICENSE file of each directory.
+- The fonts in app/src/assets/fonts/, site/public/fonts/ and web/public/fonts/
+  are under the SIL Open Font License 1.1, in the license files beside them.
+- Everything else is under the MIT License below.
+
 MIT License
 
 Copyright (c) 2026 Simone Salerno
