@@ -157,7 +157,7 @@ function StatusSection({ status, uploads }: { status: DiskStatus; uploads: Uploa
   let body: string | null = null;
   const extra: ReactNode[] = [];
   let actions: ReactNode;
-  // An update or a restart takes the disk away: a copy on its way would be cut (Emanuele's
+  // An update or a restart takes the disk away: a copy on its way would be cut (a tester's
   // 16 GB clip, 22/10). They wait for the uploads.
   const uploading = uploads.phase === "sending" || uploads.phase === "paused";
 
@@ -486,7 +486,7 @@ function FolderList({ status, path, disk, uploads }: { status: DiskStatus; path?
   const nearlyFull = !!s && s.cache_used_mb != null && s.cache_limit_mb != null && s.cache_used_mb >= s.cache_limit_mb * 0.9;
 
   const list = folders.data ?? [];
-  // How much of each project is on this Mac: Stella could not tell what was
+  // How much of each project is on this Mac: a tester could not tell what was
   // downloaded before cutting (DECISIONS #33).
   const onMac = useCached(
     list.map((f) => f.path),
