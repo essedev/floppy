@@ -1,8 +1,8 @@
 # Floppy
 
-**English** · [Italiano](README.it.md)
+**English** · [Italiano](README.it.md) · [floppy.esse.dev](https://floppy.esse.dev)
 
-A shared remote disk for video teams on macOS: it shows up in the Finder as a regular volume, the files live on S3 object storage, and a local cache makes the clips you already touched as fast as a local SSD.
+A shared disk for teams on Macs that work with big files, video first: it shows up in the Finder as a regular volume, the files live in an S3 bucket you choose, and what you open stays on the Mac, so a clip you already opened scrubs as if it were local.
 
 ## Why it exists
 
@@ -73,8 +73,8 @@ In the app, the server is `http://127.0.0.1:4583`. The disks' metadata (`<label>
 
 ## Status
 
-Early: a test package for macOS, tried on OVH Object Storage in Milan, with the metadata in SQLite inside each VM, so every Mac has its own disk. The team version works end to end on a local stack (`deploy/local/`, its `e2e.py` run with a real VM): an admin invites from the web (`web/`), the person signs in from the menu bar app (`app/`), and the disks appear as folders of **Floppy** with per-disk access, through the control plane (`server/`), the meta service (`meta/`) behind Traefik and the engine. The app is on Homebrew (it offers its own updates) and the first self-hosted instance runs on Dokploy, where part of a team has worked since late October 2026: the pilot is under way. Claude reaches the team and this Mac through MCP, deployed on that instance too. Next: the pilot's measures in real editing work. Measurements, decisions and alternatives are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), plans in [docs/ROADMAP.md](docs/ROADMAP.md).
+Early, and in use: the first self-hosted instance runs on Dokploy, part of a team has worked on it since late October 2026, and the app installs from Homebrew and offers its own updates. Next: the pilot's measures in real editing work. Measurements, decisions and alternatives are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), plans in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
-[MIT](LICENSE)
+The menu bar app, the `floppy` command and the VM setup are under the [MIT License](LICENSE). The control plane (`server/`, `meta/`, `web/`) is under the [GNU AGPL-3.0](server/LICENSE): whoever offers a modified copy as a service shares the changes. The fonts keep the SIL Open Font License 1.1, with their license files beside them. Details on [the site](https://floppy.esse.dev/licenses/).
