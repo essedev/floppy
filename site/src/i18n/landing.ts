@@ -103,8 +103,8 @@ export const landing: Record<Lang, LandingStrings> = {
       states: { ok: 'Connected', dl: 'Downloading', err: 'Unreachable', off: 'Off' },
     },
     video: {
-      label: `A 20-second video: a team shares 3 TB of video but a Mac has 512 GB; ${name} keeps on the Mac only the project you open, shows the disk in the Finder, and costs the storage, not the people.`,
-      caption: '20 seconds, no sound.',
+      label: `A 25-second video: a team shares 3 TB of video but a Mac holds 512 GB; ${name} keeps the files in the team's cloud and on the Mac only the projects you open; a clip copied on one Mac shows up in the Finder of another 0.6 seconds later; the price is the storage, not the people.`,
+      caption: '25 seconds, no sound.',
     },
     whoTitle: 'For teams on Macs that share big files',
     whoLead: 'Video, photos, design projects: work that is too big for every Mac to hold, and that everyone needs to open.',
@@ -222,8 +222,8 @@ export const landing: Record<Lang, LandingStrings> = {
       states: { ok: 'Collegato', dl: 'Download', err: 'Non raggiungibile', off: 'Spento' },
     },
     video: {
-      label: `Un video di 20 secondi: un team condivide 3 TB di video ma un Mac ne ha 512 GB; ${name} tiene sul Mac solo il progetto che apri, mostra il disco nel Finder, e costa lo spazio, non le persone.`,
-      caption: '20 secondi, senza audio.',
+      label: `Un video di 25 secondi: un team condivide 3 TB di video ma un Mac ne tiene 512 GB; ${name} lascia i file nel cloud del team e sul Mac solo i progetti che apri; una clip copiata su un Mac compare nel Finder di un altro dopo 0,6 secondi; si paga lo spazio, non le persone.`,
+      caption: '25 secondi, senza audio.',
     },
     whoTitle: 'Per gruppi su Mac che condividono file grandi',
     whoLead: 'Video, foto, progetti di design: lavoro troppo grande perché ogni Mac lo tenga tutto, e che tutti devono poter aprire.',
