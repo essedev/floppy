@@ -463,18 +463,18 @@ const leadBar = (bar: number, motif: Step[], pan: number, o: Range = {}) =>
 
 // 0 to 2.6 s: half the kit and the riff with the filter nearly closed. The bar is cut at `full`,
 // a sixteenth before it would end, and the downbeat it was heading for never comes.
-drumBar(-46, { kicks: [], from: 10, level: 0.6 });
-bassBar(-46, RIFF_A, { from: 10, v: 0.8, bright: 0.25 });
-drumBar(-42, { kicks: [0, 3, 10], level: 0.6, until: FULL });
-bassBar(-42, RIFF_A, { v: 0.8, bright: 0.35, until: FULL });
+drumBar(-46, { kicks: [], from: 10, level: 0.5 });
+bassBar(-46, RIFF_A, { from: 10, v: 0.5, bright: 0.2 });
+drumBar(-42, { kicks: [0, 3, 10], level: 0.5, until: FULL });
+bassBar(-42, RIFF_A, { v: 0.6, bright: 0.3, until: FULL });
 
 // `full` to `floppy`: the hat stuck in a loop three sixteenths long, which never lines up with
 // the bar; for one beat it tightens to two sixteenths, and the beat before `floppy` stays empty.
 for (let p = 0; p < 28; ) {
 	const cell = p < 24 ? 3 : 2;
-	hats.push({ t: tick(-38, p, -1), v: vel(0.8), decay: 0.02 });
-	hats.push({ t: tick(-38, p + 1, -1), v: vel(0.45), decay: 0.015 });
-	if (cell === 3) hats.push({ t: tick(-38, p + 1.5, -1), v: vel(0.3), decay: 0.013 });
+	hats.push({ t: tick(-38, p, -1), v: vel(1), decay: 0.02 });
+	hats.push({ t: tick(-38, p + 1, -1), v: vel(0.55), decay: 0.015 });
+	if (cell === 3) hats.push({ t: tick(-38, p + 1.5, -1), v: vel(0.38), decay: 0.013 });
 	p += cell;
 }
 // The held note: A flat, a semitone above the root, its pulse narrowing until it is a thread.
@@ -494,8 +494,9 @@ for (let p = 0; p < 28; ) {
 		const dt = mtof(pitch) / SR;
 		ph += dt;
 		if (ph >= 1) ph -= 1;
-		const env = Math.min(1, (n - s0) / (0.03 * SR)) * (n < s1 ? 1 : 1 - (n - s1) / relLen);
-		put(heldBus, n, lp(pulse(ph, dt, 0.5 - 0.43 * u) * 0.7, 2600, 0.5) * env * 0.3);
+		// It swells in over half a second and stays well under the groove: a tension, not a sound.
+		const env = Math.min(1, (n - s0) / (0.5 * SR)) * (n < s1 ? 1 : 1 - (n - s1) / relLen);
+		put(heldBus, n, lp(pulse(ph, dt, 0.5 - 0.43 * u) * 0.7, 1500, 0.4) * env * 0.2);
 	}
 }
 
@@ -516,15 +517,15 @@ bassBar(-22, RIFF_A);
 // `drop` and `arrive`: the bar opens on a kick and nothing else, so the 0.6 s between the blip
 // on the left and its answer on the right is heard as a wait. The groove is back on beat three.
 kicks.push({ t: DROP, v: 1.1, decay: 0.22 });
-leadNotes.push({ t: DROP, dur: 0.11, midi: D5, vel: 1.3, chirp: -12, pan: -0.8, accent: true });
-leadNotes.push({ t: ARRIVE, dur: 0.11, midi: G5, vel: 1.3, chirp: -12, pan: 0.8, accent: true });
+leadNotes.push({ t: DROP, dur: 0.11, midi: D5, vel: 1.05, chirp: -7, pan: -0.8, accent: true });
+leadNotes.push({ t: ARRIVE, dur: 0.11, midi: G5, vel: 1.05, chirp: -7, pan: 0.8, accent: true });
 drumBar(-18, { kicks: [8, 10, 13], backbeat: [12], open: [14], from: 6 });
 bassBar(-18, RIFF_B, { from: 6 });
 
 // The price and the orange: the lead answers the bass in every bar, question on the left and
 // answer on the right, and the stabs come in. No cut gets a sound of its own.
 drumBar(-14, { kicks: KICK_A, backbeat: BACKBEAT, open: [6] });
-bassBar(-14, RIFF_A, { without: 11 });
+bassBar(-14, RIFF_A, { without: 11, v: 1.15 });
 leadBar(-14, LEAD_Q, -0.4);
 drumBar(-10, { kicks: KICK_B, backbeat: BACKBEAT, ghosts: [15], open: [14] });
 bassBar(-10, RIFF_B);
@@ -532,7 +533,7 @@ leadBar(-10, LEAD_A, 0.4);
 stab(tick(-10, 2, 1), 0.6 * s16, GM7, vel(0.8));
 stab(tick(-10, 5, 1), 0.5 * s16, GM7, vel(0.55));
 drumBar(-6, { kicks: KICK_A, backbeat: BACKBEAT, open: [6, 14] });
-bassBar(-6, RIFF_A, { without: 11 });
+bassBar(-6, RIFF_A, { without: 11, v: 1.15 });
 leadBar(-6, LEAD_Q, -0.4);
 stab(tick(-6, 2, 1), 0.6 * s16, GM7, vel(0.85));
 stab(tick(-6, 5, 1), 0.5 * s16, F_OVER_G, vel(0.6));
@@ -541,11 +542,12 @@ stab(tick(-6, 8, 1), 0.6 * s16, GM7, vel(0.75));
 // The half bar before `led`: one beat of groove, then a fill of snare and toms while the bass
 // walks up to D and the lead to F; the last sixteenth stays empty.
 drumBar(-2, { kicks: [0, 3], to: 4 });
-snare(tick(-2, 4, 3), vel(0.95));
-clap(tick(-2, 4, 9), vel(0.75));
-tom(tick(-2, 5), vel(0.7), 148, 0.35);
-tom(tick(-2, 6), vel(0.8), 104, -0.35);
-snare(tick(-2, 6, 3), vel(0.6));
+// The fill leads into the end card without topping the groove.
+snare(tick(-2, 4, 3), vel(0.75));
+clap(tick(-2, 4, 9), vel(0.6));
+tom(tick(-2, 5), vel(0.55), 148, 0.35);
+tom(tick(-2, 6), vel(0.62), 104, -0.35);
+snare(tick(-2, 6, 3), vel(0.45));
 bassBar(-2, [
 	{ p: 0, m: G2, l: 1.5, acc: true },
 	{ p: 3, m: G2, l: 0.8 },
@@ -564,14 +566,14 @@ leadBar(
 
 // `led`: the kick, a Gm7 stab with the G the lead was climbing to on top, and the bass on the
 // root. Nothing starts after this.
-kicks.push({ t: LED, v: 1.15, decay: 0.28 });
-stab(LED, 0.17, [55, 62, 65, 70, G5], 1.5);
+kicks.push({ t: LED, v: 1, decay: 0.28 });
+stab(LED, 0.17, [55, 62, 65, 70, G5], 1);
 // The filter closes over the tail, slowly enough for the note to be heard going.
 bassNotes.push({
 	t: LED,
 	dur: 3.3,
 	midi: G2,
-	vel: 1,
+	vel: 0.85,
 	accent: true,
 	decay: 0.75,
 	close: 0.7,
@@ -598,13 +600,15 @@ const pump = duckCurve(
 	0.06,
 );
 const m = mix([
+	// Levels by role: kick and bass carry the groove, snare and clap sit about 4 dB behind them,
+	// the hats are heard as a sheen, the lead answers rather than leads.
 	{ bus: kickBus, gain: 0.62 },
-	{ bus: drums, gain: 1.3 },
-	{ bus: hatBus, gain: 0.42 },
+	{ bus: drums, gain: 0.82 },
+	{ bus: hatBus, gain: 0.55 },
 	{ bus: bassBus, gain: 1.25, duck: pump },
-	{ bus: leadBus, gain: 1.1 },
+	{ bus: leadBus, gain: 0.78 },
 	{ bus: heldBus, gain: 0.8 },
-	{ bus: stabBus, gain: 1 },
+	{ bus: stabBus, gain: 0.9 },
 ]);
 const out = master(m.l, m.r, {
 	eq: [
