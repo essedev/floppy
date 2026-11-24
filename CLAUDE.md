@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Floppy is a shared remote disk for teams on macOS that share big files, video first: it shows up in the Finder as **Floppy**, each disk a folder, and the files live on S3 object storage through JuiceFS. On macOS JuiceFS runs in a Lima VM (Debian) and reaches the Mac over SMB, because mounting it directly would need macFUSE's kernel extension. The parts: the engine in `macos/` (the `floppy` command and the VM), the menu bar app in `app/` that ships it (Homebrew cask, `packaging/`), the control plane in `server/` with its admin web in `web/`, the meta service in `meta/` (one Valkey per disk), the deploy for Dokploy in `deploy/`, the site in `site/`, shared tokens in `design/`, and the spikes in `spike/` (the patched JuiceFS is `spike/juicefs-replica`).
+Floppy is a shared remote disk for teams on macOS that share big files, video first: it shows up in the Finder as **Floppy**, each disk a folder, and the files live on S3 object storage through JuiceFS. On macOS JuiceFS runs in a Lima VM (Debian) and reaches the Mac over SMB, because mounting it directly would need macFUSE's kernel extension. The parts: the engine in `macos/` (the `floppy` command and the VM), the menu bar app in `app/` that ships it (Homebrew cask, `packaging/`), the control plane in `server/` with its admin web in `web/`, the meta service in `meta/` (one Valkey per disk), the deploy for Dokploy in `deploy/`, the site in `site/`, its teaser in `promo/` (Motio), shared tokens in `design/`, and the spikes in `spike/` (the patched JuiceFS is `spike/juicefs-replica`).
 
 Public repository: code, comments, docs and commits in English; README.md is mirrored in README.it.md in the same commit.
 
@@ -35,6 +35,7 @@ export LIMA_HOME=~/.floppy/vms
 
 # Site (Astro + Starlight; the product name lives in site/src/brand.ts)
 cd site && pnpm dev            # pnpm build, pnpm check; pnpm deploy publishes floppy.esse.dev
+cd promo && pnpm render        # the teaser into promo/out/ and site/public/video/ (needs ../motio built)
 
 # Menu bar app (Tauri; reads `floppy status --json`, so a change there changes app/src-tauri/src/engine.rs)
 cd app && FLOPPY_BIN=/path/to/fake-floppy pnpm tauri dev   # without FLOPPY_BIN: ~/.floppy/bin/floppy
