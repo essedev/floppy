@@ -32,6 +32,6 @@ Open work nobody is about to do, by area and in no order, with what it takes to 
 ## Alongside
 
 - **Name**: Floppy is chosen and the repository renamed (DECISIONS #14); the old `essedev/fluix` address redirects. Left: the Italian marks from the 1990s on UIBM (FLOPPYNEWS in classes 9 and 42 first; no live FLOPPY mark for software in the EU). Domains are set aside for now.
-- **Site**: Astro and Starlight in `site/` (DECISIONS #13), with the domain once there is one. The header links to sign in on the hosted web (`brand.dashboard`, `app.` on the domain); the Mac app is installed through the Homebrew cask on the landing (DECISIONS #10).
+- **Site**: online at `floppy.esse.dev` (DECISIONS #13). Left for when the hosted cloud exists: a domain of its own and the header's sign-in link to the hosted web (`brand.dashboard`, `app.` on the domain). The teaser's music, chosen among the sketches in `promo/music/`.
 - **Comparison with SpaceFS**: their 7-day trial on the same project as the pilot.
 - **At the end of the tests**: revoke the test S3 key and empty the test bucket.

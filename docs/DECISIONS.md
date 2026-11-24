@@ -62,7 +62,7 @@ A Valkey replica copies its whole instance, so every disk has its own Valkey ins
 
 **Active, 17/10/2026.** The public site is static content: presentation, docs for installers and self-hosters, changelog, download; Starlight gives docs, search and English and Italian. The application part is the control plane's web.
 **Ruled out:** Next.js (an application framework for a content site).
-**Since 24/11/2026** the site is online at `floppy.esse.dev`, as static assets on Cloudflare Workers (`site/wrangler.jsonc`), before the product is finished: Floppy is an open source project meant for non-technical teams too, who will either use a cloud run by us or set up their own server from the guides. Until that cloud exists the site promises only what runs today (self-hosting, no sign-in link), and a domain of its own is set aside for now (BACKLOG, Name).
+**Since 24/11/2026** the site is online at `floppy.esse.dev`, as static assets on Cloudflare Workers (`site/wrangler.jsonc`), before the product is finished: Floppy is an open source project meant for non-technical teams too, who will either use a cloud run by us or set up their own server from the guides. Until that cloud exists the site promises only what runs today (self-hosting, no sign-in link), and a domain of its own is set aside for now (BACKLOG, Name). The landing speaks to the people who use the disk; what an administrator needs (S3, Docker, licenses) stays in the docs and in the setup steps, not in a diagram of the control plane on the landing.
 
 ## 14. The product is called Floppy
 

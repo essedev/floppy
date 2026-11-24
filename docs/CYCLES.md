@@ -2,6 +2,15 @@
 
 Log of the work done, most recent first. Plans are in [ROADMAP.md](ROADMAP.md), the reasons behind the choices in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## 17. The site online, with a teaser (24/11/2026)
+
+- **Online** (DECISIONS #13): `floppy.esse.dev` on Cloudflare Workers, before the product is finished, so it promises only what runs today: self-hosting, no sign-in link, a video that streams first and is local once opened, the small-file cost measured on the first instance (about 0.2 s).
+- **The landing in plain words**: it spoke to whoever runs the server (buckets, a private link, the control plane's diagram); now to the people who use the disk: the same disk on every Mac, space only for what you open, the apps they already use. Three steps replace the diagram; S3, Docker and licenses stay where they help whoever sets it up.
+- **The teaser** (DECISIONS #35, concept I variant C): a Motio project in `promo/`, two languages and two shapes, under the landing's hero with a poster each. Its second cut is one story: the team's 3 TB as a wall of clips to scale, the Mac's 512 GB, the wall lifted into the cloud while the faceplate takes in only the opened projects, the Finder on two Macs with a clip arriving 0.6 s later, the price growing with each colleague, the end card as the faceplate. Slides move by whole pixels, and all 748 frames are identical across renders; the frames picture and music must agree on live in `promo/src/timeline.ts`.
+- **Music**: three sketches synthesised from code (`promo/music/`): the disk drive playing, dub techno, electro-funk; same length as the teaser, -16 LUFS, deterministic.
+- **Licenses**: the root LICENSE says which parts are not MIT: the control plane (`server/`, `meta/`, `web/`) under AGPL-3.0 (DECISIONS #3), the fonts under the OFL; the README states lead, status and license in both languages.
+- **Next**: choose the music by ear and mix it into the teaser.
+
 ## 16. Two weeks of use, read from two Macs (06/11/2026)
 
 - **The feedback**: two people of the pilot team wrote down two weeks of use (about 660 GB of video from one Mac, daily work with Claude on the other), with their logs. Kept outside the repository: they name people and clients.
