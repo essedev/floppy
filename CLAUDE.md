@@ -34,7 +34,7 @@ export LIMA_HOME=~/.floppy/vms
 # Local spike (Garage, PostgreSQL, Valkey, two clients): commands in .claude/rules/spike.md
 
 # Site (Astro + Starlight; the product name lives in site/src/brand.ts)
-cd site && pnpm dev            # pnpm build, pnpm check
+cd site && pnpm dev            # pnpm build, pnpm check; pnpm deploy publishes floppy.esse.dev
 
 # Menu bar app (Tauri; reads `floppy status --json`, so a change there changes app/src-tauri/src/engine.rs)
 cd app && FLOPPY_BIN=/path/to/fake-floppy pnpm tauri dev   # without FLOPPY_BIN: ~/.floppy/bin/floppy

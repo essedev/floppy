@@ -5,8 +5,8 @@
 
 const name = 'Floppy';
 const slug = name.toLowerCase();
-/** TODO: the domain depends on the final name. `.example` is reserved and resolves nowhere. */
-const domain = 'floppy.example';
+/** Where the site is published (site/wrangler.jsonc routes the same name). */
+const domain = 'floppy.esse.dev';
 
 /** Name, derived forms, links and tagline of the product. */
 export const brand = {
@@ -25,9 +25,10 @@ export const brand = {
   caskRef: `essedev/${slug}/${slug}`,
   repo: 'https://github.com/essedev/floppy',
   domain,
-  /** The hosted service's admin web (web/), where the header's sign-in link goes. A
-   *  self-hosted team signs in on its own instance's address instead. */
-  dashboard: `https://app.${domain}`,
+  /** The hosted service's admin web (web/), where the header's sign-in link goes; null
+   *  hides the link while there is no hosted service, and a self-hosted team signs in on its
+   *  own instance's address. */
+  dashboard: null as string | null,
   tagline: {
     en: 'A shared disk for big files, right in the Finder.',
     it: 'Un disco condiviso per file grandi, direttamente nel Finder.',

@@ -100,8 +100,8 @@ export interface LandingStrings {
 export const landing: Record<Lang, LandingStrings> = {
   en: {
     pageTitle: 'A shared disk for big files',
-    description: `${name} is a shared disk for teams on Macs: it shows up in the Finder, the files live in an S3 bucket you choose, and what you open stays on the Mac. Tuned for video. Open source, self-hosted or hosted.`,
-    lead: `${name} mounts like an external drive on every Mac of the team. The files live in your own storage; what you open stays on the Mac, so even large video plays as if it were local.`,
+    description: `${name} is a shared disk for teams on Macs: it shows up in the Finder, the files live in an S3 bucket you choose, and what you open stays on the Mac. Tuned for video. Open source, on your own server.`,
+    lead: `${name} mounts like an external drive on every Mac of the team. The files live in your own storage: a video starts playing while it arrives, and once opened it stays on the Mac and scrubs as if it were local.`,
     installCta: 'Install',
     docsCta: 'Read the docs',
     requirements: 'Apple Silicon · macOS 13 or later · no administrator rights · no kernel extension',
@@ -164,7 +164,7 @@ export const landing: Record<Lang, LandingStrings> = {
     ],
     notFitTitle: 'Where it does not fit',
     notFit: [
-      'Thousands of tiny files written at once: each new file costs a trip to the server, about 0.14 s.',
+      'Thousands of tiny files written at once: each new file costs about 0.2 s of round trips to the server and the bucket.',
       `Windows and Linux desktops: ${name} is for macOS.`,
       'Working fully offline: without a network the disk is read-only.',
       'Permissions per person or per folder: whoever has the disk sees everything.',
@@ -197,7 +197,7 @@ export const landing: Record<Lang, LandingStrings> = {
     costCompare: `LucidLink and SpaceFS do the same job, priced per person and with permissions per folder. ${name} has neither the price nor the permissions.`,
     costHidden: 'What it does cost is the time to run it, which pays off with more people, more data, or data that must stay on your own infrastructure.',
     costMore: 'Costs and alternatives, in detail',
-    openTitle: 'Open source, self-hosted or hosted',
+    openTitle: 'Open source, on your own server',
     openSource: {
       title: 'Open source',
       text: 'The app and the command are MIT. The control plane is AGPL-3.0: offer a modified copy as a service and you share the changes.',
@@ -205,8 +205,8 @@ export const landing: Record<Lang, LandingStrings> = {
       more: 'Licenses',
     },
     hosting: {
-      title: 'Self-hosted or hosted',
-      text: 'Run it on your own servers with Docker Compose, or have it run for you. Either way it works with any S3 storage, so you are tied to no provider.',
+      title: 'On your own server',
+      text: 'One server with Docker Compose runs it for the whole team, with a guide from the empty machine to the first disk. It works with any S3 storage, so you are tied to no provider.',
       readout: 'Docker Compose · any S3',
       more: 'Self-hosting',
     },
@@ -234,8 +234,8 @@ export const landing: Record<Lang, LandingStrings> = {
   },
   it: {
     pageTitle: 'Un disco condiviso per file grandi',
-    description: `${name} è un disco condiviso per gruppi che lavorano su Mac: compare nel Finder, i file stanno in un bucket S3 che scegli tu, e quello che apri resta sul Mac. Pensato per il video. Open source, in proprio o in hosting.`,
-    lead: `${name} si monta come un disco esterno su ogni Mac del gruppo. I file stanno nel tuo spazio; quello che apri resta sul Mac, così anche il video più pesante scorre come se fosse in locale.`,
+    description: `${name} è un disco condiviso per gruppi che lavorano su Mac: compare nel Finder, i file stanno in un bucket S3 che scegli tu, e quello che apri resta sul Mac. Pensato per il video. Open source, sul tuo server.`,
+    lead: `${name} si monta come un disco esterno su ogni Mac del gruppo. I file stanno nel tuo spazio: un video parte mentre arriva, e una volta aperto resta sul Mac e scorre come se fosse in locale.`,
     installCta: 'Installa',
     docsCta: 'Leggi la documentazione',
     requirements: 'Apple Silicon · macOS 13 o successivo · senza diritti di amministratore · senza estensioni del kernel',
@@ -298,7 +298,7 @@ export const landing: Record<Lang, LandingStrings> = {
     ],
     notFitTitle: 'Dove non va bene',
     notFit: [
-      'Migliaia di file minuscoli scritti tutti insieme: ogni file nuovo costa un giro fino al server, circa 0,14 s.',
+      'Migliaia di file minuscoli scritti tutti insieme: ogni file nuovo costa circa 0,2 s di andata e ritorno fra server e bucket.',
       `Computer con Windows o Linux: ${name} è per macOS.`,
       'Lavorare del tutto offline: senza rete il disco è in sola lettura.',
       'Permessi per persona o per cartella: chi ha il disco vede tutto.',
@@ -331,7 +331,7 @@ export const landing: Record<Lang, LandingStrings> = {
     costCompare: `LucidLink e SpaceFS fanno lo stesso lavoro, con un prezzo a persona e permessi per cartella. ${name} non ha né l’uno né gli altri.`,
     costHidden: 'Quello che costa davvero è il tempo per gestirlo, che conviene con più persone, più dati, o dati che devono restare sulla tua infrastruttura.',
     costMore: 'Costi e alternative, nel dettaglio',
-    openTitle: 'Open source, in proprio o in hosting',
+    openTitle: 'Open source, sul tuo server',
     openSource: {
       title: 'Open source',
       text: 'L’app e il comando sono MIT. Il control plane è AGPL-3.0: chi ne offre una copia modificata come servizio condivide le modifiche.',
@@ -339,8 +339,8 @@ export const landing: Record<Lang, LandingStrings> = {
       more: 'Licenze',
     },
     hosting: {
-      title: 'In proprio o in hosting',
-      text: 'Fallo girare sui tuoi server con Docker Compose, o usalo in hosting. In entrambi i casi funziona con qualsiasi spazio S3, quindi non sei legato a un fornitore.',
+      title: 'Sul tuo server',
+      text: 'Un server con Docker Compose basta per tutto il gruppo, con una guida dalla macchina vuota al primo disco. Funziona con qualsiasi spazio S3, quindi non sei legato a un fornitore.',
       readout: 'Docker Compose · qualsiasi S3',
       more: 'Self-hosting',
     },

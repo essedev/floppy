@@ -2,7 +2,7 @@
 
 The product's public site: a landing page and the docs, in English (default) and Italian. Built with [Astro](https://astro.build); the docs use [Starlight](https://starlight.astro.build) for the sidebar, search and translations, the landing is a plain Astro page. Managed with pnpm.
 
-**The site describes the finished product.** It goes online when the product is complete: no "coming soon", no status notes, no dates on the measures. The current state lives in the repository's README and `docs/ROADMAP.md`.
+**The site describes what the product does, as finished**: no "coming soon", no status notes, no dates on the measures, and nothing that does not exist yet (no hosted service until there is one). The current state lives in the repository's README and `docs/ROADMAP.md`. It is online at https://floppy.esse.dev (DECISIONS #13).
 
 ```sh
 pnpm install
@@ -10,6 +10,7 @@ pnpm dev        # http://localhost:4321
 pnpm build      # static site in dist/
 pnpm preview    # serve dist/
 pnpm check      # astro check (types and templates)
+pnpm deploy     # build, then publish dist/ to Cloudflare Workers (wrangler.jsonc); needs `wrangler login`
 ```
 
 ## Where things live

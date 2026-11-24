@@ -28,6 +28,6 @@ It does not fit thousands of tiny files written at once, Windows or Linux deskto
 
 - A Mac with Apple Silicon and macOS 13 or later, with [Homebrew](https://brew.sh).
 - No administrator rights and no kernel extension: %name% runs its filesystem in a small Linux VM. [How it works](/how-it-works/) explains why.
-- A team that hosts its own control plane, Valkey and S3 bucket, or uses a hosted one.
+- A team that hosts its own control plane, Valkey and S3 bucket.
 
 Next: [install on a Mac](/install/).

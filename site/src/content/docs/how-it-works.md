@@ -8,7 +8,7 @@ A plain network mount does not work for editing video from a bucket: a timeline 
 ## Three places
 
 - **Each Mac** runs the menu bar app, the `%slug%` command that drives everything, and a small Linux VM.
-- **The control plane** hands out access and configuration: accounts, devices, volumes, and one Valkey user per Mac. It is a web service the team hosts, or a hosted one.
+- **The control plane** hands out access and configuration: accounts, devices, volumes, and one Valkey user per Mac. It is a web service the team runs on its own server.
 - **Storage** is a central [Valkey](https://valkey.io) for the file tree and an S3 bucket for the contents, in the same region.
 
 ## On the Mac

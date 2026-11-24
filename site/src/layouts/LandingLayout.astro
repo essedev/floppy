@@ -66,7 +66,7 @@ const fonts = [
         <Wordmark href={localePath(lang, '/')} />
         <nav class="fx-header-nav" aria-label={t.nav}>
           <a class="fx-head-link fx-head-docs" href={localePath(lang, '/introduction/')}>{t.docs}</a>
-          <a class="fx-head-link" href={brand.dashboard}>{t.signIn}</a>
+          {brand.dashboard && <a class="fx-head-link" href={brand.dashboard}>{t.signIn}</a>}
           <a class="fx-head-link fx-head-repo" href={brand.repo}>
             <Icon name="github" size="1.15rem" />
             <span class="sr-only">GitHub</span>

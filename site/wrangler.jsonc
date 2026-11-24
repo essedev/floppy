@@ -1,0 +1,16 @@
+// The public site on Cloudflare Workers, static assets only: `pnpm deploy` builds and publishes
+// dist/ at the domain of src/brand.ts.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "floppy-site",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Our 404 page in src/pages, served with a 404 status.
+    "not_found_handling": "404-page"
+  },
+  // Only the custom domain: without these two lines wrangler also publishes <name>.workers.dev.
+  "routes": [{ "pattern": "floppy.esse.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

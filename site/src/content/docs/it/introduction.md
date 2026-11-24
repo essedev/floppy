@@ -28,6 +28,6 @@ Non va bene per migliaia di file minuscoli scritti tutti insieme, per computer c
 
 - Un Mac con Apple Silicon e macOS 13 o successivo, con [Homebrew](https://brew.sh).
 - Nessun diritto di amministratore e nessuna estensione del kernel: %name% esegue il filesystem in una piccola VM Linux. [Come funziona](/it/how-it-works/) spiega perché.
-- Un gruppo che ospita il proprio control plane, Valkey e bucket S3, o ne usa uno gestito.
+- Un gruppo che ospita il proprio control plane, Valkey e bucket S3.
 
 Prossimo passo: [installare su un Mac](/it/install/).
