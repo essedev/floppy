@@ -46,9 +46,10 @@ for (const id of IDS) {
     const to = join(repo, "site/public/video", `${id}.mp4`);
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(output, to);
-    // The poster: frame 75, the first caption settled, with the system FFmpeg Motio uses too.
+    // The poster: frame 60, the wall of clips complete under the first caption, with the
+    // system FFmpeg Motio uses too.
     const poster = to.replace(/\.mp4$/, ".jpg");
-    const ff = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", output, "-vf", "select=eq(n\\,75)", "-frames:v", "1", "-q:v", "3", poster]);
+    const ff = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", output, "-vf", "select=eq(n\\,60)", "-frames:v", "1", "-q:v", "3", poster]);
     if (ff.status !== 0) throw new Error(`ffmpeg could not write ${poster}: ${ff.stderr}`);
     console.log(`  -> ${relative(repo, to)}, ${relative(repo, poster)}`);
   }
