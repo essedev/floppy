@@ -8,21 +8,21 @@ import { springTiming, TransitionSeries, type TransitionTiming } from "@motiojs/
 import { slide } from "@motiojs/transitions/slide";
 import { Fragment } from "react";
 import { type TeaserProps, useLayout } from "./brand/brand";
-import { END_FRAMES, End, YOURS_FRAMES, Yours } from "./scenes/Closing";
-import { PRICE_FRAMES, Price } from "./scenes/Price";
-import { SPACE_FRAMES, Space } from "./scenes/Space";
-import { TOGETHER_FRAMES, Together } from "./scenes/Together";
+import { End, Yours } from "./scenes/Closing";
+import { Price } from "./scenes/Price";
+import { Space } from "./scenes/Space";
+import { Together } from "./scenes/Together";
+import { CUT_FRAMES, END, PRICE, SPACE, TEASER_FRAMES, TOGETHER, YOURS } from "./timeline";
 
 /** The scenes in order; `rise` marks a cut that comes up from below on the wide frame too. */
 const SCENES = [
-  { id: "space", Scene: Space, frames: SPACE_FRAMES, rise: false },
-  { id: "together", Scene: Together, frames: TOGETHER_FRAMES, rise: false },
-  { id: "price", Scene: Price, frames: PRICE_FRAMES, rise: false },
-  { id: "yours", Scene: Yours, frames: YOURS_FRAMES, rise: true },
-  { id: "end", Scene: End, frames: END_FRAMES, rise: true },
+  { id: "space", Scene: Space, frames: SPACE.frames, rise: false },
+  { id: "together", Scene: Together, frames: TOGETHER.frames, rise: false },
+  { id: "price", Scene: Price, frames: PRICE.frames, rise: false },
+  { id: "yours", Scene: Yours, frames: YOURS.frames, rise: true },
+  { id: "end", Scene: End, frames: END.frames, rise: true },
 ] as const;
 
-const CUT_FRAMES = 16;
 const spring = springTiming({ config: { damping: 200 }, durationInFrames: CUT_FRAMES });
 
 /**
@@ -35,8 +35,7 @@ const whole = (extent: number): TransitionTiming => ({
   getProgress: (at) => Math.round(spring.getProgress(at) * extent) / extent,
 });
 
-/** Length of the teaser in frames, at 30 fps. */
-export const TEASER_FRAMES = SCENES.reduce((sum, s) => sum + s.frames, 0) - (SCENES.length - 1) * CUT_FRAMES;
+export { TEASER_FRAMES };
 
 /** The whole teaser in one language. */
 export const Teaser = ({ lang }: TeaserProps) => {

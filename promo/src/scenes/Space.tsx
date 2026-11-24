@@ -5,15 +5,10 @@
  */
 import { spring, useCurrentFrame, useVideoConfig } from "@motiojs/motio";
 import { COPY, decimal, glide, mix, ramp, STORY, type TeaserProps, useBlink, useLayout } from "../brand/brand";
+import { SPACE } from "../timeline";
 import { Headline, Lamp, Plate, Readout, timecode, tone } from "../ui/ui";
 
-/** Frames at which the second and the third caption take over, and the act's length. */
-const MAC = 72;
-const FLOPPY = 156;
-export const SPACE_FRAMES = 326;
-
-/** Frames, from FLOPPY, at which each project is opened in the cloud. */
-const OPENS = [50, 90] as const;
+const { mac: MAC, floppy: FLOPPY, opens: OPENS } = SPACE;
 
 /** A rectangle on the stage. */
 interface Box {
@@ -113,8 +108,8 @@ export const Space = ({ lang }: TeaserProps) => {
   const shown = ramp(frame, FLOPPY + 26, FLOPPY + 44);
 
   // Opening a project: its clip lights up in the cloud and a copy travels into the slot.
-  const gb = OPENS.reduce((sum, at, k) => sum + (STORY.opened[k] ?? 0) * glide(f3, at + 24, at + 46), 0);
-  const busy = OPENS.some((at) => f3 >= at + 6 && f3 < at + 50);
+  const gb = OPENS.reduce((sum, at, k) => sum + (STORY.opened[k] ?? 0) * glide(f3, at + SPACE.lands - 4, at + SPACE.done - 4), 0);
+  const busy = OPENS.some((at) => f3 >= at + 6 && f3 < at + SPACE.done);
   const slotY = g.plate.y + (68 + 6) * g.plate.scale;
   const slotX = g.plate.x + (48 + 6) * g.plate.scale;
 
@@ -152,7 +147,7 @@ export const Space = ({ lang }: TeaserProps) => {
       })}
 
       {OPENS.map((open, k) => {
-        const t = glide(f3, open + 6, open + 28);
+        const t = glide(f3, open + 6, open + SPACE.lands);
         if (t <= 0 || t >= 1) return null;
         const start = cell(g.cloud, g.opened[k] ?? 0);
         const landing = slotX + (gb / 100) * 412 * g.plate.scale;

@@ -151,8 +151,6 @@ export const STORY = {
   added: { name: "C0272.MP4", gb: 8.8, row: 4 },
   /** What opening two projects leaves on the Mac, in GB, of the 100 GB kept for copies. */
   opened: [31.4, 12.6],
-  /** Seconds for a colleague's file to show in an open Finder window (DECISIONS #28). */
-  seconds: 0.6,
 } as const;
 
 /** The install command of the landing page, through the tap (DECISIONS #10). */

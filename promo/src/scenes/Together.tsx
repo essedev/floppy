@@ -5,13 +5,10 @@
  */
 import { useCurrentFrame, useVideoConfig } from "@motiojs/motio";
 import { COPY, decimal, glide, mix, ramp, STORY, type TeaserProps, useBlink, useCalm, useLayout } from "../brand/brand";
+import { TOGETHER } from "../timeline";
 import { Cursor, Finder, type FinderFile, Headline, Lamp, Readout, tone } from "../ui/ui";
 
-export const TOGETHER_FRAMES = 156;
-
-/** Frames at which the drag starts and the clip is dropped. */
-const DRAG = 38;
-const DROP = 66;
+const { drag: DRAG, drop: DROP } = TOGETHER;
 
 /** Index of the copied clip among the clips, for its tone. */
 const NEW = 40;
@@ -26,7 +23,7 @@ export const Together = ({ lang }: TeaserProps) => {
   const { tall, width, margin } = useLayout();
   const c = COPY[lang];
   const blink = useBlink();
-  const arrive = DROP + Math.round(STORY.seconds * fps);
+  const arrive = DROP + Math.round(TOGETHER.seconds * fps);
   const size = tall ? { w: width - 2 * margin, h: 540 } : { w: 810, h: 560 };
   const left = tall ? { x: margin, y: 510 } : { x: margin, y: 440 };
   const right = tall ? { x: margin, y: 1130 } : { x: width - margin - size.w, y: 440 };
@@ -48,7 +45,7 @@ export const Together = ({ lang }: TeaserProps) => {
   const clip = { w: mix(settle, 160, 46), h: mix(settle, 90, 26) };
 
   // The stopwatch runs from the drop to the colleague's window, then holds.
-  const seconds = Math.min(STORY.seconds, Math.max(0, (frame - DROP) / fps));
+  const seconds = Math.min(TOGETHER.seconds, Math.max(0, (frame - DROP) / fps));
   const running = frame >= DROP && frame < arrive;
   const watch = ramp(frame, DROP - 12, DROP - 4);
 

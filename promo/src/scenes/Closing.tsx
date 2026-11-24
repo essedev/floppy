@@ -5,10 +5,9 @@
  */
 import { useCurrentFrame } from "@motiojs/motio";
 import { COPY, glide, INSTALL, ramp, SITE, type TeaserProps, useBlink, useCalm, useLayout } from "../brand/brand";
+import { END } from "../timeline";
 import { Headline, Readout } from "../ui/ui";
 
-export const YOURS_FRAMES = 72;
-export const END_FRAMES = 126;
 
 /** Your files, your cloud, open source: three lines on the LED's orange. */
 export const Yours = ({ lang }: TeaserProps) => {
@@ -31,11 +30,11 @@ export const End = ({ lang }: TeaserProps) => {
   const { tall, width, height, margin } = useLayout();
   const c = COPY[lang];
   const blink = useBlink();
-  const on = frame >= 18;
+  const on = frame >= END.led;
   const fill = 0.482 * glide(frame, 10, 44);
   const slot = tall ? { w: 640, h: 48, y: 230 } : { w: 1180, h: 52, y: 150 };
   const lens = tall ? 132 : 148;
-  const typed = Math.round(INSTALL.length * ramp(frame, 40, 74));
+  const typed = Math.round(INSTALL.length * ramp(frame, END.typing[0], END.typing[1]));
   const cmd = useCalm(30);
   const foot = useCalm(36);
   const font = tall ? 30 : 38;

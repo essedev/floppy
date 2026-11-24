@@ -4,13 +4,10 @@
  */
 import { spring, useCurrentFrame, useVideoConfig } from "@motiojs/motio";
 import { COPY, ramp, type TeaserProps, useCalm, useLayout } from "../brand/brand";
+import { joins, PRICE } from "../timeline";
 import { Headline, PersonIcon, Readout } from "../ui/ui";
 
-export const PRICE_FRAMES = 132;
-
-const TEAM = 10;
-/** Frame at which each person joins: three to start, then one every nine frames. */
-const joins = (k: number) => (k < 3 ? 10 + k * 4 : 44 + (k - 3) * 9);
+const TEAM = PRICE.team;
 /** Floppy's bar: 3 TB of storage and a small server, against ten per-person prices. */
 const OURS = 0.16;
 
