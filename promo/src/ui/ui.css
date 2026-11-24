@@ -4,7 +4,7 @@
 .stage { position: absolute; inset: 0; overflow: hidden; background: var(--page); color: var(--ink); font-family: var(--f-ui); }
 
 .cap { position: absolute; font-weight: 700; letter-spacing: -0.025em; line-height: 1.04; }
-.cap div { will-change: transform; }
+.cap div { white-space: nowrap; will-change: transform; }
 
 /* The faceplate: design/mark/faceplate.svg, dark in both themes. 672 x 224 at scale 1. */
 .plate { position: absolute; width: 672px; height: 224px; border-radius: 24px; background: linear-gradient(var(--plate-hi), var(--plate-lo)); box-shadow: 0 0 0 2px var(--plate-edge), inset 0 0 0 3px rgba(255, 255, 255, .08), 0 40px 80px -30px rgba(0, 0, 0, .6); transform-origin: 0 0; }
@@ -43,14 +43,13 @@
 .panel .row .live .led { width: 20px; height: 20px; }
 .panel .row .live .led::after { width: 10px; height: 10px; }
 
-/* The two ways that fail: a window each, with a meter and a readout. */
-.card { position: absolute; width: 640px; border-radius: 22px; background: var(--raised); box-shadow: var(--win-shadow); padding: 36px 40px; }
-.card h4 { margin: 0; position: relative; display: inline-block; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
-.card h4 s { position: absolute; left: -6px; top: 52%; height: 4px; border-radius: 2px; background: var(--ink); }
-.card p { margin: 14px 0 0; font-size: 25px; line-height: 1.4; color: var(--ink-2); }
-.card .meter { margin-top: 30px; height: 18px; border-radius: 9px; background: var(--track); position: relative; overflow: hidden; }
-.card .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: var(--ink-3); }
-.card .ro { margin-top: 18px; font: 24px var(--f-ro); letter-spacing: .04em; color: var(--ink-2); }
+/* Storage as bars: a row's label, then a lane with the Mac's track and what fills it. */
+.store { position: absolute; display: grid; grid-template-columns: 330px 1fr; gap: 14px 30px; align-items: center; width: 100%; font-size: 34px; font-weight: 700; }
+.store small { display: block; margin-top: 4px; font: 24px var(--f-ro); color: var(--ink-2); font-weight: 400; }
+.store .lane { position: relative; height: 64px; }
+.store .track { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: var(--track); box-shadow: inset 0 0 0 2px var(--line); }
+.store .fill { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: var(--ink); }
+.chunk { position: absolute; height: 64px; border-radius: 12px; background: var(--brand); }
 
 /* The price: bars that grow with the people. */
 .bars { position: absolute; display: grid; gap: 34px; }

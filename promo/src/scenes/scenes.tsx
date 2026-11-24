@@ -19,7 +19,7 @@ const ease = { ...clamp, easing: Easing.bezier(0.25, 0.1, 0.25, 1) } as const;
 /** The caption at the top left, the place most scenes use. */
 const useTopCaption = (): CSSProperties => {
   const { tall } = useLayout();
-  return tall ? { left: 90, top: 150, width: 900, fontSize: 84 } : { left: 120, top: 110, width: 820, fontSize: 76 };
+  return tall ? { left: 90, top: 150, fontSize: 76 } : { left: 120, top: 110, fontSize: 76 };
 };
 
 /** A caption centred on the frame, `dy` pixels below the middle. */
@@ -33,7 +33,7 @@ export const Intro = ({ lang }: SceneProps) => {
   const counter = useCalm(8);
   return (
     <div className="stage">
-      <Caption lines={COPY[lang].intro} style={centred(tall ? 96 : 92, height / 2 - (tall ? 160 : 130))} />
+      <Caption lines={COPY[lang].intro} style={centred(tall ? 84 : 92, height / 2 - (tall ? 150 : 130))} />
       <div
         style={{
           ...centred(0, height / 2 + (tall ? 170 : 130)),
@@ -49,56 +49,92 @@ export const Intro = ({ lang }: SceneProps) => {
   );
 };
 
-/** 2. The two ways that fail: sync fills the Mac, a network drive waits; both struck out. */
-export const Problem = ({ lang }: SceneProps) => {
-  const frame = useCurrentFrame();
+/** Width of the Mac's 512 GB on the stage; the team's 3 TB is six of them and leaves the frame. */
+const useUnit = () => (useLayout().tall ? 380 : 600);
+
+/** A labelled storage bar: the track is the Mac's space, the fill what is in it. */
+const Store = ({ label, sub, track, fill, top, dim = 1, color }: { label: string; sub: string; track: number | null; fill: number; top: number; dim?: number; color?: string }) => {
   const { tall } = useLayout();
-  const c = COPY[lang];
-  const blink = useBlink();
-  const a = useCalm(10);
-  const b = useCalm(20);
-  const sync = interpolate(frame, [18, 70], [0, 0.94], ease);
-  const net = interpolate(frame, [26, 48], [0, 0.3], ease);
-  const strike = interpolate(frame, [82, 98], [0, 1], ease);
-  const dim = interpolate(strike, [0, 1], [1, 0.5]);
-  const pos = (i: number): CSSProperties =>
-    tall ? { left: 110, top: 720 + i * 480, width: 860 } : { left: 1080, top: 170 + i * 400 };
-  const card = (i: number, enter: number, t: { title: string; body: string }, meter: number, ro: string) => (
-    <div
-      className="card"
-      style={{ ...pos(i), opacity: enter * dim, transform: `translateX(${interpolate(enter, [0, 1], [60, 0])}px)` }}
-    >
-      <h4>
-        {t.title}
-        <s style={{ width: `calc(${strike} * (100% + 12px))` }} />
-      </h4>
-      <p>{t.body}</p>
-      <div className="meter">
-        <i style={{ width: `${meter * 100}%` }} />
-      </div>
-      <div className="ro">{ro}</div>
-    </div>
-  );
   return (
-    <div className="stage">
-      <Caption lines={c.problem} style={useTopCaption()} stagger={8} />
-      {card(0, a, c.sync, sync, `${c.sync.ro} ${Math.round(sync * 100)}%`)}
-      {card(1, b, c.network, net, frame > 48 && !blink ? "" : c.network.ro)}
+    <div className="store" style={{ top, left: tall ? 90 : 120, opacity: dim, ...(tall ? { gridTemplateColumns: "1fr" } : {}) }}>
+      <div>
+        {label}
+        <small>{sub}</small>
+      </div>
+      <div className="lane">
+        {track === null ? null : <div className="track" style={{ width: track }} />}
+        <div className="fill" style={{ width: fill, ...(color ? { background: color } : {}) }} />
+      </div>
     </div>
   );
 };
 
-/** 3. Floppy: the panel opens under the menu bar while a project streams in. */
-export const Streams = ({ lang }: SceneProps) => {
+/** Rows of the two storage scenes, wide and tall. */
+const useRows = () => (useLayout().tall ? { mac: 760, team: 1060 } : { mac: 470, team: 680 });
+
+/** 2. The Mac's 512 GB, and the team's 3 TB that do not fit in it. */
+export const Fit = ({ lang }: SceneProps) => {
+  const frame = useCurrentFrame();
+  const c = COPY[lang];
+  const unit = useUnit();
+  const rows = useRows();
+  const mac = useCalm(6);
+  const team = useCalm(16);
+  const grow = interpolate(frame, [22, 80], [0, 6], ease);
+  return (
+    <div className="stage">
+      <Caption lines={c.fit} style={useTopCaption()} />
+      <Store label={c.mac} sub="512 GB" track={unit} fill={0} top={rows.mac} dim={mac} />
+      <Store label={c.team} sub="3 TB" track={null} fill={grow * unit} top={rows.team} dim={team} />
+    </div>
+  );
+};
+
+/** 3. The 3 TB stay in the team's cloud; the project you open drops into the Mac. */
+export const Keeps = ({ lang }: SceneProps) => {
+  const frame = useCurrentFrame();
+  const { tall } = useLayout();
+  const c = COPY[lang];
+  const unit = useUnit();
+  const rows = useRows();
+  // Showreel 2026 is 31.4 GB of the Mac's 512: a small block, drawn a little wider to be seen.
+  const chunk = Math.max(unit * (31.4 / 512), 40);
+  const drop = interpolate(frame, [26, 62], [0, 1], ease);
+  const settled = interpolate(frame, [62, 70], [0, 1], clamp);
+  const x = (tall ? 90 : 120) + (tall ? 0 : 360);
+  // Where the lane sits in its row: under the label when tall, centred beside it when wide.
+  const laneTop = tall ? 92 : 7;
+  return (
+    <div className="stage">
+      <Caption lines={c.keeps} style={useTopCaption()} />
+      <Store label={c.mac} sub={settled > 0.5 ? `31,4 GB · ${c.project}` : "512 GB"} track={unit} fill={settled * chunk} top={rows.mac} color="var(--brand)" />
+      <Store label={c.cloud} sub="3 TB" track={null} fill={6 * unit} top={rows.team} dim={interpolate(drop, [0, 1], [1, 0.6])} />
+      {settled < 1 ? (
+        <div
+          className="chunk"
+          style={{
+            left: x,
+            width: chunk,
+            top: interpolate(drop, [0, 1], [rows.team, rows.mac]) + laneTop,
+            opacity: interpolate(frame, [20, 28], [0, 1], clamp),
+          }}
+        />
+      ) : null}
+    </div>
+  );
+};
+
+/** 4. The product: the panel opens under the menu bar while a project comes in. */
+export const InFinder = ({ lang }: SceneProps) => {
   const frame = useCurrentFrame();
   const { tall } = useLayout();
   const lit = useBlink();
   const enter = useCalm(6, 20);
-  const done = interpolate(frame, [20, 110], [4.1, 5.4], clamp);
+  const done = interpolate(frame, [20, 100], [4.1, 5.4], clamp);
   const at = tall ? { x: 176, y: 620, scale: 1.4 } : { x: 1130, y: 90, scale: 1.35 };
   return (
     <div className="stage">
-      <Caption lines={COPY[lang].streams} style={useTopCaption()} />
+      <Caption lines={COPY[lang].finder} style={useTopCaption()} />
       <Panel
         {...at}
         enter={enter}
