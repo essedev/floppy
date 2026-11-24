@@ -1,9 +1,11 @@
 /**
  * Renders the teaser into out/ with Motio's Node API, one bundle for every composition, then
- * copies the wide versions to the site (site/public/video/). Run with `pnpm render`, or
+ * copies the wide versions to the site (site/public/video/) with a poster each, a frame of the
+ * first scene. Run with `pnpm render`, or
  * `pnpm render teaser-en` for some compositions only. Motio comes from ../../motio until it is
  * on npm (DECISIONS #35).
  */
+import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,6 +46,10 @@ for (const id of IDS) {
     const to = join(repo, "site/public/video", `${id}.mp4`);
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(output, to);
-    console.log(`  -> ${relative(repo, to)}`);
+    // The poster: frame 75, the first caption settled, with the system FFmpeg Motio uses too.
+    const poster = to.replace(/\.mp4$/, ".jpg");
+    const ff = spawnSync("ffmpeg", ["-y", "-v", "error", "-i", output, "-vf", "select=eq(n\\,75)", "-frames:v", "1", "-q:v", "3", poster]);
+    if (ff.status !== 0) throw new Error(`ffmpeg could not write ${poster}: ${ff.stderr}`);
+    console.log(`  -> ${relative(repo, to)}, ${relative(repo, poster)}`);
   }
 }
