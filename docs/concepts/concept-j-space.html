@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept J - spazio del disco e copie</title>
+<link rel="stylesheet" href="../../design/tokens.css">
+<!--
+  Concept J: come il pannello distingue quanto pesa il disco del team da quanto ne tiene questo Mac.
+  Tasti: x a b c per la variante, t tema, p nasconde la barra. Ogni variante mostra il pannello in tre
+  situazioni affiancate: il Mac quasi pieno (lo screenshot del 03/12/2026), un uso normale, due dischi.
+
+  Il problema, visto il 03/12/2026 sul pannello di Simone (0.2.10, tema scuro, Mac con 9,5 GB liberi):
+  - Il frontalino dice "0 / 0,5 GB" accanto a "floppy": si legge come "Floppy è un disco da 0,5 GB".
+    È lo spazio per le copie su questo Mac, ristretto a 0,5 GB perché il Mac è quasi pieno.
+  - "Su questo Mac 0 di 0,5 GB" ripete lo stesso numero con la forma di una capienza.
+  - Quanto pesa Progetti nel cloud non compare da nessuna parte: l'engine non lo legge.
+  - L'avviso rosso propone "Libera spazio ora" con le copie già a 0 GB (non c'è niente da liberare),
+    e il bottone sta in linea col testo, così va a capo lasciando una riga vuota.
+  Era già successo nel ciclo 13 (una tester lesse "Spazio massimo per Floppy: 12,9 GB" come la
+  grandezza del disco): allora si corressero le Impostazioni e si aggiunse la nota (i), ma il numero
+  più visibile, quello del frontalino, restò.
+
+  X  oggi: la replica fedele (Panel.tsx, face.ts, it.ts).
+  A  Ogni numero al suo posto: il frontalino non ha numeri; la riga del disco dice quanto pesa nel
+     cloud e quanto ne è qui; la sezione si chiama "Copie su questo Mac" e dice il limite come un
+     limite ("fino a"), non come una capienza. CONSIGLIATA.
+  B  Il frontalino è il team: come nel teaser, il frontalino mostra quanto pesa tutto il team e lo
+     slot si riempie della parte che sta su questo Mac. Righe e sezione come in A.
+  C  Niente spazio nel pannello: righe come in A, la sezione delle copie esce dal pannello e resta
+     nelle Impostazioni (Spazio). Il pannello parla di spazio solo quando il Mac è pieno.
+  In A, B e C: l'avviso del Mac pieno senza bottone quando le copie sono già a 0 GB, e con il bottone
+  su una riga sua quando c'è qualcosa da liberare.
+
+  Mappatura sul codice di oggi (fattibilità, non piano):
+  - Nuovo: quanto pesa ogni disco del team. Nel VM, `df` sul mount JuiceFS del disco risponde dai
+    contatori dei metadati (usedSpace), senza percorrere i file; da verificare sul VM che il numero
+    includa o escluda il cestino come ci serve. Andrebbe in `status --json` per disco (`size_mb`) e
+    in `engine.rs`. Per il disco singolo (zip) lo stesso, sul suo mount.
+  - Invariato: cache_used_mb, cache_limit_mb, mac_free_mb, reserve_mb e il calcolo di `low`.
+  - L'avviso senza bottone: basta `cache_used_mb == 0` (o sotto una soglia) nel ramo `space.low`.
+  - Il bottone su una riga sua: il Button dentro il Notice è inline-flex; diventa un blocco.
+  Dati: lo scenario 1 è lo screenshot (9,5 GB liberi, riserva 20 GB, copie 0 di 0,5 GB). I pesi nel
+  cloud (412 GB, 1,3 TB) e gli usi normali sono inventati e plausibili.
+
+  Scelta il 03/12/2026: A (DECISIONS #36). Nel prodotto: `df` sul mount nel VM ha dato 676 GB per
+  Progetti, uguale a `juicefs summary`; col cestino vuoto, quindi resta da vedere se lo conta.
+  La riga di un disco va a capo solo al separatore (accanto a SOLA LETTURA non ci sta su una riga).
+-->
+<style>
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 400 900; src: url("../../app/src/assets/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Departure Mono"; font-weight: 400; src: url("../../app/src/assets/fonts/DepartureMono-Regular.woff2") format("woff2"); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; background: var(--page); color: var(--ink); font: 13px/1.45 var(--f-ui); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+
+/* Concept chrome: the variant bar. Not part of the design. */
+.switch { position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: #111; color: #aaa; font: 12px/1.4 ui-monospace, Menlo, monospace; }
+.switch button { font: inherit; border: 0; padding: 5px 9px; border-radius: 6px; background: #262626; color: #eee; cursor: pointer; }
+.switch button[aria-pressed='true'] { background: #eee; color: #111; }
+.switch p { margin: 0 0 0 8px; flex: 1 1 240px; min-width: 0; }
+body[data-chrome='off'] .switch { display: none; }
+
+.stage { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start; padding: 32px 24px 64px; }
+.col { display: flex; flex-direction: column; gap: 12px; }
+.col h2 { margin: 0 4px; font: 600 11px/1.3 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+
+/* The panel, values from Panel.tsx and ui.tsx. */
+.panel { width: 352px; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--surface); box-shadow: var(--pop-shadow); }
+.face { margin: 8px 8px 0; }
+.face svg { display: block; width: 100%; height: auto; }
+.status { display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 22px; }
+.status h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.status .body { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.45; }
+.notice .led { margin-top: 2px; }
+.notice b { display: block; font-weight: 700; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; border: 0; cursor: pointer; }
+.btn-lg { height: 44px; padding: 0 16px; font-size: 14px; border-radius: 12px; width: 100%; }
+.btn-primary { background: var(--ink); color: var(--surface); font-weight: 600; }
+.btn-sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 9px; font-weight: 600; background: var(--raised); box-shadow: 0 0 0 .5px rgba(0,0,0,.12); margin-top: 8px; }
+.btn-block { display: flex; width: max-content; }
+
+.space { padding: 0 20px 18px; }
+.space-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.space-head span { display: flex; align-items: center; gap: 4px; }
+.space-head .ib { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--ink-3); }
+.space-head > b { font: 400 12px var(--f-ro); letter-spacing: .02em; color: var(--ink); text-transform: none; }
+.legend { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.legend li { display: flex; align-items: center; font-size: 12.5px; }
+.legend .label { flex: 1; min-width: 0; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend .value { font: 12px var(--f-ro); color: var(--ink); }
+.space-note { margin: 10px 0 0; font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+
+.disks { margin: 0 8px; border-radius: 14px; background: var(--sunken); padding: 14px 4px 6px; }
+.disks-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 12px; margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.disks-head b { font: 400 12px var(--f-ro); letter-spacing: .02em; color: var(--ink); }
+.row { display: flex; align-items: center; min-height: 48px; border-radius: 10px; padding: 0 4px 0 12px; }
+.row:hover { background: var(--raised); }
+.row .led { margin: 0 9px 0 -1px; }
+.row .main { flex: 1; min-width: 0; padding: 6px 0; }
+.row .name { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; }
+.row .name svg { color: var(--ink-3); flex: none; }
+.row .line { display: block; margin-top: 1px; font-size: 12px; line-height: 1.35; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .line em { font-style: normal; color: var(--ink); }
+.row .readout { margin: 0 4px 0 12px; font-size: 11px; flex: none; }
+.row .dots { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--ink-2); flex: none; }
+
+.foot { display: flex; align-items: center; gap: 6px; padding: 10px 10px 10px 20px; font-size: 12px; color: var(--ink-3); }
+.foot .ver { margin-right: auto; font: 12px var(--f-ro); }
+.foot .ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--ink-2); }
+.foot .off { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--ink-2); font-size: 13px; font-weight: 500; }
+</style>
+</head>
+<body data-v="x">
+<div class="switch">
+  <span data-buttons></span>
+  <p data-desc></p>
+  <button data-theme-toggle>t tema</button>
+</div>
+<main class="stage" data-stage></main>
+
+<script>
+const DESC = {
+  x: 'oggi: la replica fedele, il termine di paragone',
+  a: 'ogni numero al suo posto: il frontalino senza numeri, il peso nel cloud sulla riga del disco, la sezione dice "copie" e "fino a"',
+  b: 'il frontalino è il team: mostra quanto pesa il team, lo slot si riempie della parte su questo Mac',
+  c: 'niente spazio nel pannello: il peso sulla riga del disco, il limite delle copie solo nelle Impostazioni'
+};
+
+// Three situations, sizes in MB like `status --json`. Scenario 1 is the screenshot.
+const SCENARIOS = [
+  { title: 'Il Mac quasi pieno', used: 0, limit: 512, macFree: 9728, reserve: 20480, low: true,
+    disks: [{ name: 'Progetti', size: 421888, here: 0, readout: 'COLLEGATO' }] },
+  { title: 'Un uso normale', used: 12698, limit: 30720, macFree: 201975, reserve: 20480, low: false,
+    disks: [{ name: 'Progetti', size: 421888, here: 12698, readout: 'COLLEGATO' }] },
+  { title: 'Due dischi', used: 10650, limit: 30720, macFree: 148480, reserve: 20480, low: false,
+    disks: [
+      { name: 'Progetti', size: 421888, here: 9830, readout: 'COLLEGATO' },
+      { name: 'Archivio 2025', size: 1363149, here: 820, readout: 'SOLA LETTURA' }
+    ] }
+];
+
+// format.ts: whole numbers from 100 GB and for zero, one decimal below; TB from 1024 GB (new).
+const whole = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
+const one = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
+const gb = (mb) => { const g = mb / 1024; return g >= 100 || g === 0 ? whole.format(g) : one.format(g); };
+const gbUnit = (mb) => `${gb(mb)} GB`;
+const size = (mb) => (mb >= 1024 * 1024 ? `${one.format(mb / 1024 / 1024)} TB` : gbUnit(mb));
+
+const icon = (d, s = 16, w = 1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>'
+};
+
+// Faceplate.tsx, geometry and colours unchanged; `right` and `fill` are what the variants change.
+let gid = 0;
+function faceplate({ fill, right }) {
+  const id = `g${gid++}`;
+  const w = fill > 0 ? Math.max(6, Math.min(1, fill) * 206) : 0;
+  return `<svg viewBox="0 0 336 112" role="img" aria-label="COLLEGATO">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3835"/><stop offset="1" stop-color="#1c1b19"/></linearGradient></defs>
+    <rect x=".5" y=".5" width="335" height="111" rx="12" fill="url(#${id})" stroke="#0f0f0e"/>
+    <rect x="1.5" y="1.5" width="333" height="109" rx="11" fill="none" stroke="#fff" stroke-opacity=".08"/>
+    <rect x="24" y="34" width="212" height="12" rx="6" fill="#0b0b0a"/>
+    ${w > 0 ? `<rect x="27" y="37" width="${w}" height="6" rx="3" fill="#d9d4c8"/>` : ''}
+    <text x="24" y="76" font-family="Schibsted Grotesk" font-weight="800" font-size="15" letter-spacing="-.4" fill="#8f8b83">floppy</text>
+    <text x="236" y="76" text-anchor="end" font-family="Departure Mono" font-size="11" fill="#b3aea5">${right}</text>
+    <circle cx="290" cy="40" r="10" fill="#0b0b0a"/>
+    <circle cx="290" cy="40" r="5.5" fill="#3fdc6c"/><ellipse cx="290" cy="37.6" rx="2.6" ry="1.4" fill="#fff" opacity=".5"/>
+    <text x="290" y="76" text-anchor="middle" font-family="Departure Mono" font-size="10" letter-spacing=".5" fill="#b3aea5">COLLEGATO</text>
+  </svg>`;
+}
+
+function lowNotice(s, v) {
+  if (!s.low) return '';
+  if (v === 'x') {
+    // Today: the button inline after the text, shown even with nothing to free.
+    return `<div class="notice"><span class="led" data-state="err"></span><div style="min-width:0;flex:1">
+      <b>Il Mac ha quasi finito lo spazio</b>Restano ${gbUnit(s.macFree)} liberi. Sotto i ${gbUnit(s.reserve / 2)} Floppy libera da solo tutti i file scaricati, per non riempire il disco.
+      <button class="btn btn-sm">Libera spazio ora</button></div></div>`;
+  }
+  if (s.used === 0) {
+    return `<div class="notice"><span class="led" data-state="err"></span><div style="min-width:0;flex:1">
+      <b>Il Mac ha quasi finito lo spazio</b>Restano ${gbUnit(s.macFree)} liberi. Floppy ha già tolto le sue copie da questo Mac: per fare spazio, cancella altri file.</div></div>`;
+  }
+  return `<div class="notice"><span class="led" data-state="err"></span><div style="min-width:0;flex:1">
+    <b>Il Mac ha quasi finito lo spazio</b>Restano ${gbUnit(s.macFree)} liberi. Le copie di Floppy occupano ${gbUnit(s.used)}: i file restano nel cloud del team.
+    <button class="btn btn-sm btn-block">Libera spazio ora</button></div></div>`;
+}
+
+function spaceSection(s, v) {
+  if (v === 'c') return '';
+  if (v === 'x') {
+    return `<section class="space">
+      <div class="space-head"><span>Su questo Mac <span class="ib">${icon(I.info, 14, 1.8)}</span></span><b>${gb(s.used)} di ${gb(s.limit)} GB</b></div>
+      <ul class="legend">
+        <li><span class="slot-mark" style="background:var(--ink)"></span><span class="label">Copie locali dei file</span><span class="value">${gbUnit(s.used)}</span></li>
+        <li><span class="slot-mark" style="background:var(--track)"></span><span class="label">Ancora libero</span><span class="value">${gbUnit(Math.max(0, s.limit - s.used))}</span></li>
+        <li><span class="slot-mark" style="background:var(--idle)"></span><span class="label">Liberi sul Mac</span><span class="value">${gbUnit(s.macFree)}</span></li>
+      </ul></section>`;
+  }
+  return `<section class="space">
+    <div class="space-head"><span>Copie su questo Mac <span class="ib">${icon(I.info, 14, 1.8)}</span></span><b>${gbUnit(s.used)}</b></div>
+    <ul class="legend">
+      <li><span class="slot-mark" style="background:var(--ink)"></span><span class="label">Possono occupare fino a</span><span class="value">${gbUnit(s.limit)}</span></li>
+      <li><span class="slot-mark" style="background:var(--idle)"></span><span class="label">Liberi sul Mac</span><span class="value">${gbUnit(s.macFree)}</span></li>
+    </ul></section>`;
+}
+
+function diskLine(d, v) {
+  if (v === 'x') return `${gbUnit(d.here)} di copie su questo Mac`;
+  return `<em>${size(d.size)}</em> nel cloud · ${gbUnit(d.here)} qui`;
+}
+
+function panel(s, v) {
+  const total = s.disks.reduce((n, d) => n + d.size, 0);
+  const face = v === 'x' ? { fill: s.limit ? s.used / s.limit : 0, right: `${gb(s.used)} / ${gb(s.limit)} GB` }
+    : v === 'b' ? { fill: s.used / total, right: `TEAM ${size(total).toUpperCase()}` }
+    : { fill: s.limit ? s.used / s.limit : 0, right: '' };
+  const rows = s.disks.map((d) => `<div class="row">
+      <span class="led" data-state="ok"></span>
+      <div class="main"><span class="name">${d.name} ${icon(I.chev, 13)}</span><span class="line">${diskLine(d, v)}</span></div>
+      <span class="readout">${d.readout}</span>
+      <span class="dots">${icon(I.dots)}</span>
+    </div>`).join('');
+  return `<div class="panel">
+    <div class="face">${faceplate(face)}</div>
+    <section class="status">
+      <div><h1>Floppy è collegato</h1><p class="body">I dischi del team sono nel Finder, dentro Floppy.</p></div>
+      ${lowNotice(s, v)}
+      <div style="display:flex;gap:8px"><button class="btn btn-lg btn-primary">${icon(I.ext, 17, 1.8)} Apri nel Finder</button></div>
+    </section>
+    ${spaceSection(s, v)}
+    <section class="disks"><div class="disks-head"><span>Dischi del team</span><b>${s.disks.length}</b></div>${rows}</section>
+    <footer class="foot"><span class="ver">Floppy 0.2.10</span><span class="ic">${icon(I.globe)}</span><span class="ic">${icon(I.gear)}</span><span class="off">${icon(I.power, 15)} Spegni</span></footer>
+  </div>`;
+}
+
+function render(v) {
+  document.querySelector('[data-stage]').innerHTML = SCENARIOS
+    .map((s, i) => `<div class="col"><h2>${i + 1}. ${s.title}</h2>${panel(s, v)}</div>`).join('');
+}
+
+const KEY = `concept:${location.pathname}`;
+const root = document.documentElement;
+const body = document.body;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const save = (state) => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const name = (v) => DESC[v].split(':')[0];
+document.querySelector('[data-buttons]').innerHTML = Object.keys(DESC).map((v) => `<button data-v="${v}">${v.toUpperCase()} ${name(v)}</button>`).join(' ');
+const pick = (v) => {
+  if (!DESC[v]) return;
+  body.dataset.v = v;
+  document.querySelectorAll('.switch [data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  document.querySelector('[data-desc]').textContent = DESC[v];
+  render(v);
+  history.replaceState(null, '', `${location.search}#${v}`);
+};
+const setTheme = (t) => { root.dataset.theme = t; save({ ...load(), theme: t }); };
+document.querySelector('.switch').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) pick(b.dataset.v); });
+document.querySelector('[data-theme-toggle]').addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+  const k = e.key.toLowerCase();
+  if (k === 't') setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+  else if (k === 'p') body.dataset.chrome = body.dataset.chrome === 'off' ? 'on' : 'off';
+  else pick(k);
+});
+root.dataset.theme = load().theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+pick(DESC[location.hash.slice(1)] ? location.hash.slice(1) : 'x');
+</script>
+</body>
+</html>
