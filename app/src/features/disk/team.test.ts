@@ -16,6 +16,7 @@ const mounted: DiskView = {
   pending: null,
   cache_used_mb: 812,
   cache_size_mb: 10240,
+  size_mb: null,
   replica: "up",
   meta_mode: "replica",
   online: true,
@@ -30,6 +31,19 @@ describe("diskLook", () => {
     expect(look({})).toMatchObject({ led: "ok", blink: false, readout: r.mounted, dim: false });
     expect(look({}).line).toBe("0,8 GB di copie su questo Mac");
     expect(look({ cache_used_mb: 0 }).line).toBe(it.disks.line.mounted);
+  });
+
+  test("with the team's size, the line says what is in the cloud and what is here", () => {
+    const text = (over: Partial<DiskView>) => look(over).line.replaceAll("\u00a0", " ");
+    expect(text({ size_mb: 421888 })).toBe("412 GB nel cloud · 0,8 GB qui");
+    expect(text({ size_mb: 1363149, cache_used_mb: 0 })).toBe("1,3 TB nel cloud · 0 GB qui");
+    expect(text({ size_mb: 421888, cache_used_mb: null })).toBe("412 GB nel cloud");
+    expect(look({ size_mb: 421888, access: "read", mounted_access: "read" })).toMatchObject({ led: "ok", readout: r.readOnly });
+  });
+
+  test("the faceplate carries no figure beside the name", () => {
+    const status = { state: "connected", space: { cache_used_mb: 0, cache_limit_mb: 512 } } as unknown as DiskStatus;
+    expect(faceFor(status).right).toBeUndefined();
   });
 
   test("read-only is green and says so", () => {

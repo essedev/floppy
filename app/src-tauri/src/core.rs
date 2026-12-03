@@ -130,6 +130,8 @@ pub struct DiskView {
     pub pending: Option<Pending>,
     pub cache_used_mb: Option<u64>,
     pub cache_size_mb: Option<u64>,
+    /// What the disk holds for the whole team; None when not mounted.
+    pub size_mb: Option<u64>,
     pub replica: Option<Replica>,
     pub meta_mode: Option<MetaMode>,
     pub online: Option<bool>,
@@ -434,6 +436,7 @@ impl Core {
                 pending: e.and_then(|d| d.pending),
                 cache_used_mb: e.and_then(|d| d.cache_used_mb),
                 cache_size_mb: e.and_then(|d| d.cache_size_mb),
+                size_mb: e.and_then(|d| d.size_mb),
                 replica: e.map(|d| d.replica),
                 meta_mode: e.and_then(|d| d.mode),
                 online: e.and_then(|d| d.online),

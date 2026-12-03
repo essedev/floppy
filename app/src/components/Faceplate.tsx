@@ -12,7 +12,10 @@ interface FaceplateProps {
   readout: string;
   /** How full the slot is, 0 to 1: the cache in use. */
   fill: number;
-  /** The readout at the end of the slot (usage, free space). */
+  /**
+   * The readout at the end of the slot. Beside the name it reads as the disk's
+   * size, so a figure here names what it measures (DECISIONS #36).
+   */
   right?: string;
   /** The fill's leading block blinks with the LED while data moves; colour stays in the LED. */
   activity?: boolean;

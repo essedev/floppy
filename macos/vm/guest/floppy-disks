@@ -343,7 +343,7 @@ refuse_single() {
 # "listed": false, so the app still knows the folder in the Finder.
 disk_status() {
   local id="$1" pending="$2" listed=true enabled folder access state="stopped" mounted_access=null size=null used=null
-  local replica="stopped" mode=null online=null lag_ms=null
+  local replica="stopped" mode=null online=null lag_ms=null stored=null
   local rec_now
   rec_now=$(mounted_record "$id")
   if [ -f "$DISKS_JSON" ] && [ -n "$(field "$id" .id)" ]; then
@@ -392,6 +392,10 @@ disk_status() {
       ""|-|*[!0-9.e+-]*) ;;
       *) lag_ms=$(awk -v s="$l" 'BEGIN { if (s >= 0) printf "%d", s * 1000 + 0.5; else print "null" }') ;;
     esac
+    # What the disk holds for the whole team: JuiceFS answers statfs from the
+    # volume's counters, without walking the files. The panel shows it beside
+    # this Mac's copies, so the copies are not read as the disk's size.
+    stored=$(timeout 3 df -B1M --output=used "$dir" 2>/dev/null | awk 'NR == 2 && $1 ~ /^[0-9]+$/ {print $1}' || true)
   fi
   [ -d "$CACHE/$id" ] && used=$(du -sm "$CACHE/$id" 2>/dev/null | cut -f1)
   if [ "$(systemctl is-active "floppy-replica@$id.service" 2>/dev/null || true)" = active ]; then
@@ -405,8 +409,8 @@ disk_status() {
   [ -n "$pending" ] && pending=$(json_str "$pending") || pending=null
   printf '{"id":%s,"folder":%s,"access":%s,"listed":%s,"enabled":%s,"state":"%s","mounted_access":%s,"pending":%s,' \
     "$(json_str "$id")" "$(json_str "$folder")" "$(json_str "$access")" "$listed" "$enabled" "$state" "$mounted_access" "$pending"
-  printf '"cache_used_mb":%s,"cache_size_mb":%s,"replica":"%s","mode":%s,"online":%s,"lag_ms":%s}' \
-    "${used:-null}" "${size:-null}" "$replica" "$mode" "$online" "$lag_ms"
+  printf '"cache_used_mb":%s,"cache_size_mb":%s,"size_mb":%s,"replica":"%s","mode":%s,"online":%s,"lag_ms":%s}' \
+    "${used:-null}" "${size:-null}" "${stored:-null}" "$replica" "$mode" "$online" "$lag_ms"
 }
 
 # The remount a disk still waits for (written by apply, cleared once done).

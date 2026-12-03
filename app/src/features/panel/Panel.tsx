@@ -23,11 +23,16 @@ import { keys, useAppInfo, useAppUpdate, useCached, useCountdown, useDiskAction,
 import { diskLook, noDisksCase, teamOf } from "@/features/disk/team";
 import { it } from "@/i18n/it";
 import { backend } from "@/lib/backend";
-import { bytes, finderName, gb, gbUnit } from "@/lib/format";
+import { bytes, finderName, gbUnit } from "@/lib/format";
 import { MenuHeading, MenuItem, MenuProvider, MenuSeparator, RowMenu, useMenu } from "./Menu";
-import type { Cached, CommandError, DiskStatus, DiskView, Folder, LiveFile, TeamView, UploadsView } from "@/lib/types";
+import type { Cached, CommandError, DiskStatus, DiskView, Folder, LiveFile, Space, TeamView, UploadsView } from "@/lib/types";
 
 const WITH_SPACE = new Set(["connected", "unreachable", "starting", "stopping"]);
+
+/** The copies are already gone (under 100 MB is folders and bookkeeping): "Free up space" has nothing to free. */
+function nothingToFree(s: Space): boolean {
+  return (s.cache_used_mb ?? 0) < 100;
+}
 const WITH_DISKS = new Set(["connected", "unreachable", "starting", "no_disks"]);
 
 export function Panel() {
@@ -365,10 +370,18 @@ function StatusSection({ status, uploads }: { status: DiskStatus; uploads: Uploa
         />
       ) : (
         <Notice key="low" led="err" title={it.notices.lowSpace.title}>
-          {it.notices.lowSpace.body(gbUnit(space.mac_free_mb), gbUnit(space.reserve_mb / 2))}
-          <Button size="sm" className="mt-2 bg-raised shadow-[0_0_0_0.5px_rgba(0,0,0,0.12)]" disabled={!!status.job} onClick={() => setConfirmFree(true)}>
-            {it.notices.lowSpace.action}
-          </Button>
+          {nothingToFree(space) ? (
+            it.notices.lowSpace.nothingToFree(gbUnit(space.mac_free_mb))
+          ) : (
+            <>
+              {it.notices.lowSpace.body(gbUnit(space.mac_free_mb), gbUnit(space.reserve_mb / 2))}
+              <span className="mt-2 block">
+                <Button size="sm" className="bg-raised shadow-[0_0_0_0.5px_rgba(0,0,0,0.12)]" disabled={!!status.job} onClick={() => setConfirmFree(true)}>
+                  {it.notices.lowSpace.action}
+                </Button>
+              </span>
+            </>
+          )}
         </Notice>
       ),
     );
@@ -446,14 +459,13 @@ function SpaceSection({ status }: { status: DiskStatus }) {
             </div>
           </RowMenu>
         )}
-        {used != null && limit != null && (
-          <b className="font-ro text-[12px] font-normal tracking-[0.02em] text-ink normal-case">{it.space.of(gb(used), gb(limit))}</b>
-        )}
+        {used != null && <b className="font-ro text-[12px] font-normal tracking-[0.02em] text-ink normal-case">{gbUnit(used)}</b>}
       </div>
       {used != null && limit != null ? (
+        // The limit says "up to", never "x of y": a capacity beside the copies
+        // read as the disk's size (DECISIONS #36).
         <ul className="m-0 grid list-none gap-1.5 p-0">
-          <LegendRow color="var(--ink)" label={it.space.local} value={gbUnit(used)} />
-          <LegendRow color="var(--track)" label={it.space.free} value={gbUnit(Math.max(0, limit - used))} />
+          <LegendRow color="var(--ink)" label={it.space.limit} value={gbUnit(limit)} />
           {s.mac_free_mb != null && <LegendRow color="var(--idle)" label={it.space.macFree} value={gbUnit(s.mac_free_mb)} />}
         </ul>
       ) : (

@@ -44,6 +44,8 @@ export interface DiskView {
   pending: "remount" | "remove" | "other" | null;
   cache_used_mb: number | null;
   cache_size_mb: number | null;
+  /** What the disk holds for the whole team; null when not mounted. */
+  size_mb: number | null;
   replica: "up" | "syncing" | "down" | "stopped" | "other" | null;
   meta_mode: "replica" | "master" | "offline" | "unknown" | "other" | null;
   online: boolean | null;

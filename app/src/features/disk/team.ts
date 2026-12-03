@@ -5,7 +5,7 @@
  */
 
 import { it } from "@/i18n/it";
-import { gbUnit } from "@/lib/format";
+import { bytes, gbUnit } from "@/lib/format";
 import type { AuthView, DiskStatus, DiskView, TeamView } from "@/lib/types";
 
 /** A disk row's look: `led` null is an unlit lens. */
@@ -64,6 +64,15 @@ export function diskLook(d: DiskView, applying: boolean): DiskLook {
       line: line(readOnly ? t.line.offlineRead : t.line.offline, cache),
       dim: false,
     };
+  }
+  // What the disk holds for the team beside what this Mac keeps: alone, the
+  // copies read as the disk's size (DECISIONS #36).
+  if (d.size_mb != null) {
+    // Each part holds together, so a narrow row breaks only at the separator.
+    const keep = (s: string) => s.replaceAll(" ", "\u00a0");
+    const here = d.cache_used_mb != null ? keep(t.here(gbUnit(d.cache_used_mb))) : null;
+    const sized = line(keep(t.size(bytes(d.size_mb * 1024 * 1024))), here);
+    return { led: "ok", blink: false, readout: readOnly ? t.readout.readOnly : t.readout.mounted, line: sized, dim: false };
   }
   if (readOnly) {
     return { led: "ok", blink: false, readout: t.readout.readOnly, line: line(t.line.readOnly, cache), dim: false };

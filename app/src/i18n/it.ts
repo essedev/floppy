@@ -24,8 +24,7 @@ export const it = {
     problem: "PROBLEMA",
     error: "ERRORE",
     ready: "PRONTO",
-    usage: (used: string, limit: string) => `${used} / ${limit} GB`,
-    freeOnMac: (gb: string) => `${gb} GB LIBERI`,
+    freeOnMac: (gb: string) => `MAC: ${gb} GB LIBERI`,
   },
 
   panel: {
@@ -122,6 +121,8 @@ export const it = {
       title: "Il Mac ha quasi finito lo spazio",
       body: (free: string, floor: string) =>
         `Restano ${free} liberi. Sotto i ${floor} Floppy libera da solo tutti i file scaricati, per non riempire il disco.`,
+      nothingToFree: (free: string) =>
+        `Restano ${free} liberi. Floppy ha già tolto le sue copie da questo Mac: per fare spazio, cancella altri file.`,
       action: "Libera spazio ora",
       confirmTitle: "Liberare tutte le copie locali?",
       confirmBody:
@@ -218,6 +219,8 @@ export const it = {
       removed: "Il team te l'ha tolto: sparisce appena chiudi i file aperti",
     },
     cache: (size: string) => `${size} di copie su questo Mac`,
+    size: (cloud: string) => `${cloud} nel cloud`,
+    here: (size: string) => `${size} qui`,
     actions: (name: string) => `Azioni per ${name}`,
     projects: (name: string) => `Progetti di ${name}`,
     showInFinder: "Mostra nel Finder",
@@ -233,10 +236,10 @@ export const it = {
   },
 
   space: {
-    heading: "Su questo Mac",
+    heading: "Copie su questo Mac",
+    /** Settings, under its "In uso" label. */
     of: (used: string, limit: string) => `${used} di ${limit} GB`,
-    local: "Copie locali dei file",
-    free: "Ancora libero",
+    limit: "Possono occupare fino a",
     macFree: "Liberi sul Mac",
     unknown: "Lo spazio si legge quando il disco è acceso.",
     info: {

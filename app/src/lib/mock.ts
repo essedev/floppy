@@ -116,6 +116,7 @@ function disk(folder: string, over: Partial<DiskView> = {}): DiskView {
     pending: null,
     cache_used_mb: 3.2 * GB,
     cache_size_mb: 25 * GB,
+    size_mb: 412 * GB,
     replica: "up",
     meta_mode: "replica",
     online: true,
@@ -124,10 +125,10 @@ function disk(folder: string, over: Partial<DiskView> = {}): DiskView {
     ...over,
   };
 }
-const off = { path: null, enabled: false, state: "disabled", mounted_access: null, cache_used_mb: null, replica: "stopped", meta_mode: null, online: null } as const;
+const off = { path: null, enabled: false, state: "disabled", mounted_access: null, cache_used_mb: null, size_mb: null, replica: "stopped", meta_mode: null, online: null } as const;
 const teamBase: TeamView = {
   disks: [
-    disk("Archivio 2025", { access: "read", mounted_access: "read", cache_used_mb: 812 }),
+    disk("Archivio 2025", { access: "read", mounted_access: "read", cache_used_mb: 812, size_mb: 1331 * GB }),
     disk("Showreel 2026", { cache_used_mb: 12.4 * GB }),
     disk("Pastificio Moretti - Spot Natale", { cache_used_mb: 31.6 * GB }),
   ],
@@ -171,6 +172,12 @@ const SCENARIOS: Record<string, Partial<DiskStatus>> = {
       message: "the disk is not mounted",
     },
   },
+  // The Mac nearly full with the copies already gone, then with copies still to free.
+  team_mac_full: {
+    ...team({ disks: [disk("Progetti", { id: "progetti", cache_used_mb: 1, size_mb: 676 * GB })] }),
+    space: { ...teamSpace, cache_used_mb: 1, cache_limit_mb: 512, mac_free_mb: 9.5 * GB, low: true },
+  },
+  team_low_space: { ...team(), space: { ...teamSpace, mac_free_mb: 15 * GB, low: true } },
   full_cache: { space: { ...base.space!, cache_used_mb: 97.4 * GB } },
   team_connected: team(),
   team_states: team({

@@ -210,6 +210,8 @@ pub struct EngineDisk {
     pub pending: Option<Pending>,
     pub cache_used_mb: Option<u64>,
     pub cache_size_mb: Option<u64>,
+    /// What the disk holds for the whole team, from the volume's counters; null when not mounted.
+    pub size_mb: Option<u64>,
     pub replica: Replica,
     pub mode: Option<MetaMode>,
     /// False only when offline, null when not mounted.
@@ -1106,7 +1108,7 @@ pub(crate) mod tests {
     }
 
     /// A disk line as the engine prints it (docs/ARCHITECTURE.md, "Team disks").
-    pub const DISK_A: &str = r#"{"id":"0192-a","folder":"Archivio 2025","access":"read","enabled":true,"state":"mounted","mounted_access":"read","pending":null,"cache_used_mb":812,"cache_size_mb":10240,"replica":"up","mode":"replica","online":true}"#;
+    pub const DISK_A: &str = r#"{"id":"0192-a","folder":"Archivio 2025","access":"read","enabled":true,"state":"mounted","mounted_access":"read","pending":null,"cache_used_mb":812,"cache_size_mb":10240,"size_mb":421888,"replica":"up","mode":"replica","online":true}"#;
 
     /// `status --json` of the team version with `disks` (each a JSON object).
     pub fn team_status(disks: &[&str], extra: &str) -> String {
@@ -1166,8 +1168,8 @@ pub(crate) mod tests {
             (RunState::Mounted, Replica::Up, Some(MetaMode::Replica))
         );
         assert_eq!(
-            (d.cache_used_mb, d.cache_size_mb, d.online),
-            (Some(812), Some(10240), Some(true))
+            (d.cache_used_mb, d.cache_size_mb, d.size_mb, d.online),
+            (Some(812), Some(10240), Some(421888), Some(true))
         );
         assert!(!r.restart_needed());
         assert_eq!(derive(&Ok(r), None), (DiskState::Connected, None));
