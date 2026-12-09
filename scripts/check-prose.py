@@ -15,15 +15,14 @@ word (perché, né), or at least two words that are Italian and not English. Sho
 lines with a stray "la" or "con" do not trip it.
 
 Paths that are Italian on purpose (localized content, the Italian README, the archive)
-are allowed by default; a repository adds its own in `.prose-allow`, one glob per line.
+and this script, whose word list is data, are allowed by default; a repository adds its
+own in `.prose-allow`, one glob per line.
 A single line opts out with the marker `prose-allow` anywhere in it.
 
 README pair: when README.md exists, README.it.md must exist too, start with the language
 switch (`**English** · [Italiano](README.it.md)`, mirrored in Italian), and have the same sequence of heading levels and the same set of link targets.
 
 Exit code 1 when anything is found, so it can sit in a lint script. Standard library only.
-Canonical copy: the public-repo skill in claude-setup; repositories vendor it in
-scripts/ and get it refreshed from there.
 """
 
 import fnmatch
@@ -34,7 +33,7 @@ import sys
 import tokenize
 from pathlib import Path
 
-VERSION = "1"
+VERSION = "2"
 
 DEFAULT_ALLOW = [
     "README.it.md",
@@ -50,6 +49,7 @@ DEFAULT_ALLOW = [
     "**/archive/**",
     "CHANGELOG.md",
     ".prose-allow",
+    "scripts/check-prose.py",
 ]
 
 SKIP_SUFFIXES = {
