@@ -4,7 +4,7 @@
 # Makefile interpolates this file from either, and the containers get them through their
 # environment blocks, never env_file, which would read only the file. From the root:
 #
-#   make server-up                                      # migrations and bootstrap, then serve
+#   make server-up                                      # Garage laid out, then migrations, bootstrap, serve
 #   make server-test-up                                 # the stores for the tests
 #   make server-compose args="up -d db meta-1 meta-2 meta-3"          # only the stores, for `uv run`
 #   make server-compose args="--profile meta up -d --build meta"      # the meta service, to try it
@@ -195,7 +195,9 @@ services:
       timeout: 3s
       retries: 20
 
-  # A local S3 for development and the integration tests, not for production.
+  # A local S3 for development and the integration tests, not for production. The dev
+  # organization's storage is managed by it: `make server-up` starts it and gives the node its
+  # layout (docker/garage-setup.sh --node) before the server bootstraps.
   garage:
     image: dxflrs/garage:v2.1.0
     profiles: [s3]

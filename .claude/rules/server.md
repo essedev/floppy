@@ -8,7 +8,7 @@ Commands, from the root (secrets from Infisical, or from `server/.env` when ther
 
 ```bash
 make server-test-up                                 # the stores for the tests (the fixtures empty meta-test-*; meta-1..3 are the dev pool; meta-test is the real meta service)
-make server-up                                      # full stack: migrates, bootstraps, serves on :4507
+make server-up                                      # full stack with Garage (laid out first: the dev storage is managed by it): migrates, bootstraps, serves on :4507
 make server-test                                    # pytest alone (args="-k name"); make server-check adds format, lint, types
 make garage-setup                                   # local S3 and Garage's admin API (4540); the keys go into Infisical, or server/.env
 make server-compose args="build server"             # before the JuiceFS tests: the image carries the patched juicefs

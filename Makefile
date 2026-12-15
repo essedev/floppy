@@ -50,8 +50,11 @@ server-check: ## The control plane: format, lint, types and tests (needs `make s
 server-test: ## The control plane's tests alone (needs `make server-test-up`; args="-k name" to pick)
 	cd server && $(SERVER_RUN) pytest $(args)
 
-server-up: ## The control plane's full stack: migrates, bootstraps, serves on :4507
-	$(SERVER_COMPOSE) up -d --build
+server-up: ## The control plane's full stack with its Garage: migrates, bootstraps, serves on :4507
+	@# The dev organization's storage is managed by the local Garage (profile s3): the bootstrap
+	@# creates a key through its admin API, so the node must have its layout before the server.
+	server/docker/garage-setup.sh --node
+	$(SERVER_COMPOSE) --profile s3 up -d --build --wait
 
 server-test-up: ## The stores for the tests (meta-test-* are emptied by the fixtures, meta-test is the real meta service)
 	$(SERVER_COMPOSE) --profile test up -d --build db meta-test-1 meta-test-2 meta-test-3 meta-test

@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Sets up the local Garage of server/docker-compose.yml (profile s3) for development and the
-# integration tests: one node, a bucket, a key that may use it and a key that may not.
+# integration tests: one node, a bucket, a key that may use it and a key that may not. With
+# --node it stops once the node has its layout: what `make server-up` needs, since the dev
+# organization's storage is managed by this Garage and the bootstrap creates a key in it.
 # Idempotent; keys and the RPC secret go where the other development secrets are, never on
 # screen: server/.env when there is one (outside git), Infisical (environment dev) otherwise,
 # in which case the script runs itself again under `infisical run` so Compose can interpolate.
 #
-#   make garage-setup           # from the root
+#   make garage-setup           # from the root; make server-up runs it with --node
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
@@ -63,6 +65,10 @@ if garage layout show | grep -q "No nodes currently have a role"; then
   node_id=$(garage status | awk '/NO ROLE ASSIGNED/ {print $1; exit}')
   garage layout assign -z local -c 10G "$node_id" >/dev/null
   garage layout apply --version 1 >/dev/null
+fi
+if [ "${1:-}" = --node ]; then
+  echo "Garage ready: S3 http://127.0.0.1:4509, admin http://127.0.0.1:4540"
+  exit 0
 fi
 
 bucket=floppy-dev
