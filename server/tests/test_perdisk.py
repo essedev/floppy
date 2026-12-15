@@ -38,7 +38,7 @@ async def real(ctx: Context, pool: list[str]) -> AsyncIterator[Context]:
     """The test context on the real pool, Valkey, Garage and S3 probe."""
     token = os.environ.get("FLOPPY_GARAGE_ADMIN_TOKEN")
     if not token:
-        pytest.skip("FLOPPY_GARAGE_ADMIN_TOKEN is not set: run docker/garage-setup.sh")
+        pytest.skip("FLOPPY_GARAGE_ADMIN_TOKEN is not set: run make garage-setup")
     password = os.environ["FLOPPY_VALKEY_ADMIN_PASSWORD"]
     ctx.metadata = ValkeyMetadataAdmin()
     ctx.meta = PoolMetaService(parse_pool(",".join(pool)), password)
@@ -185,7 +185,7 @@ async def test_the_reconciler_rebuilds_users_on_a_restored_instance(
         os.environ.get("FLOPPY_TEST_S3_SECRET_KEY"),
     )
     if not key_id or not secret:
-        pytest.skip("FLOPPY_TEST_S3_* are not set: run docker/garage-setup.sh")
+        pytest.skip("FLOPPY_TEST_S3_* are not set: run make garage-setup")
     async with ctx.sessions() as db:
         row = await db.get(Organization, org.id)
         assert row is not None

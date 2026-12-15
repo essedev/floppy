@@ -3,6 +3,7 @@ footage/
 dist/
 *.env
 !*.env.example
+.env.pre-infisical
 .DS_Store
 spike/meta-bench.*.tsv
 spike/.local/

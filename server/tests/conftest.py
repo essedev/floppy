@@ -4,10 +4,10 @@ application connected as the role without DELETE, and fakes only for what leaves
 process (mail, the meta service and Valkey unless a test asks for the real pool, JuiceFS, the
 storage probe and the provider).
 
-The database is the Compose service (`docker compose up -d db meta-1 meta-2 meta-3`);
-credentials come from the environment (`uv run --env-file .env pytest`). Each session
-recreates the test database (`FLOPPY_TEST_DB_NAME`, `floppy_test` by default), and each test
-starts from empty tables, truncated by the owner role.
+The database is the Compose service (`make server-test-up`); credentials come from the
+environment (`make server-test` from the root: Infisical, or server/.env when there is one).
+Each session recreates the test database (`FLOPPY_TEST_DB_NAME`, `floppy_test` by default),
+and each test starts from empty tables, truncated by the owner role.
 """
 
 import asyncio
@@ -47,7 +47,7 @@ SECRET_KEY = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
 def _env(name: str, default: str | None = None) -> str:
     value = os.environ.get(name, default)
     if value is None:
-        pytest.exit(f"{name} is not set: run the tests with `uv run --env-file .env pytest`", 2)
+        pytest.exit(f"{name} is not set: run the tests with `make server-test` from the root", 2)
     return value
 
 
@@ -230,9 +230,7 @@ async def pool() -> AsyncIterator[list[str]]:
                     if name.decode().startswith("floppy_d_"):
                         await client.execute_command("ACL", "DELUSER", name)
             except RedisError:
-                pytest.skip(
-                    f"the tests' meta pool does not answer at {url}: docker compose --profile test up -d"
-                )
+                pytest.skip(f"the tests' meta pool does not answer at {url}: make server-test-up")
             finally:
                 await client.aclose()
 

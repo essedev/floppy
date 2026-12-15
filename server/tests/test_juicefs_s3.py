@@ -5,8 +5,8 @@ image's binary with `docker run` on the Compose network, so the instance's addre
 container's (`meta-test-1:6379`) and Garage's is `FLOPPY_TEST_S3_URL_IN_DOCKER` (the Compose
 `garage:3900` by default); the checks read Valkey and Garage from the host.
 
-Needs `docker compose --profile test up -d db meta-test-1`, `docker/garage-setup.sh` and the
-server image built (`docker compose build server`).
+Needs `make server-test-up`, `make garage-setup` and the server image built
+(`make server-compose args="build server"`).
 """
 
 import json
@@ -42,7 +42,7 @@ INSTANCE_IN_DOCKER = "redis://meta-test-1:6379"
 def _env(name: str) -> str:
     value = os.environ.get(name)
     if not value:
-        pytest.skip(f"{name} is not set: run docker/garage-setup.sh")
+        pytest.skip(f"{name} is not set: run make garage-setup")
     return value
 
 
@@ -54,7 +54,9 @@ def key(prefix: str) -> S3Credentials:
 def image() -> str:
     found = subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True, check=False)
     if found.returncode != 0:
-        pytest.skip(f"build the server image first: docker compose build server ({IMAGE})")
+        pytest.skip(
+            f'build the server image first: make server-compose args="build server" ({IMAGE})'
+        )
     return IMAGE
 
 

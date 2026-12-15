@@ -1,6 +1,7 @@
 .venv
 .env
 *.env
+.env.pre-infisical
 .pytest_cache
 .mypy_cache
 .ruff_cache

@@ -46,10 +46,7 @@ async def meta() -> AsyncIterator[HttpMetaService]:
     try:
         before = _names()
     except httpx.HTTPError:
-        pytest.fail(
-            f"the meta service does not answer at {META_URL}: "
-            "docker compose --profile test up -d --build meta-test"
-        )
+        pytest.fail(f"the meta service does not answer at {META_URL}: make server-test-up")
     service = HttpMetaService(META_URL, META_TOKEN, admin_host="127.0.0.1")
     yield service
     for made in _names() - before:

@@ -4,15 +4,15 @@ paths:
 ---
 # The control plane (server/)
 
-Commands, from `server/` (secrets in `server/.env`, copied from `.env.example`, outside git):
+Commands, from the root (secrets from Infisical, or from `server/.env` when there is one, copied from `server/.env.example`, outside git):
 
 ```bash
-docker compose --profile test up -d --build db meta-test-1 meta-test-2 meta-test-3 meta-test   # the stores for the tests (the fixtures empty meta-test-*; meta-1..3 are the dev pool; meta-test is the real meta service)
-docker compose up -d --build                        # full stack: migrates, bootstraps, serves on :4507
-uv run --env-file .env pytest
-uv run --env-file .env floppy-server migrate|bootstrap --from-env|reconcile|reencrypt
-docker compose --profile s3 up -d garage && docker/garage-setup.sh   # local S3 and Garage's admin API (4540)
-docker compose build server                         # before the JuiceFS tests: the image carries the patched juicefs
+make server-test-up                                 # the stores for the tests (the fixtures empty meta-test-*; meta-1..3 are the dev pool; meta-test is the real meta service)
+make server-up                                      # full stack: migrates, bootstraps, serves on :4507
+make server-test                                    # pytest alone (args="-k name"); make server-check adds format, lint, types
+make garage-setup                                   # local S3 and Garage's admin API (4540); the keys go into Infisical, or server/.env
+make server-compose args="build server"             # before the JuiceFS tests: the image carries the patched juicefs
+cd server && infisical run --silent --env=dev -- uv run floppy-server migrate|bootstrap --from-env|reconcile|reencrypt   # with a server/.env: uv run --env-file .env floppy-server ...
 ```
 
 - **The schema is docs/DATABASE_SCHEMA.md**: a migration and the schema doc change in the same commit.

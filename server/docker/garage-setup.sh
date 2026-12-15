@@ -1,22 +1,52 @@
 #!/usr/bin/env bash
 # Sets up the local Garage of server/docker-compose.yml (profile s3) for development and the
 # integration tests: one node, a bucket, a key that may use it and a key that may not.
-# Idempotent; keys and the RPC secret go into server/.env (outside git), never on screen.
+# Idempotent; keys and the RPC secret go where the other development secrets are, never on
+# screen: server/.env when there is one (outside git), Infisical (environment dev) otherwise,
+# in which case the script runs itself again under `infisical run` so Compose can interpolate.
 #
-#   docker/garage-setup.sh      # from server/
+#   make garage-setup           # from the root
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
-[ -f .env ] || { echo "server/.env is missing: copy .env.example first" >&2; exit 1; }
 
-set_env() {  # set_env NAME VALUE: adds or replaces a line of .env
+if [ -f .env ]; then
+  store=server/.env
+elif [ "${GARAGE_SETUP_IN_INFISICAL:-}" != 1 ]; then
+  command -v infisical >/dev/null || { echo "no server/.env and no infisical: copy .env.example to server/.env" >&2; exit 1; }
+  GARAGE_SETUP_IN_INFISICAL=1 exec infisical run --silent --env=dev -- docker/garage-setup.sh "$@"
+else
+  store=Infisical
+fi
+
+# set_env NAME VALUE: adds or replaces NAME in the store, and exports it for Compose.
+set_env() {
   local tmp
   tmp=$(mktemp)
-  grep -v "^$1=" .env > "$tmp" || true  # no previous line is fine
-  printf '%s=%s\n' "$1" "$2" >> "$tmp"
-  mv "$tmp" .env
+  if [ "$store" = Infisical ]; then
+    printf '%s=%s\n' "$1" "$2" > "$tmp"
+    # The output lists the secrets: masked, but it goes nowhere all the same.
+    if ! infisical secrets set --silent --env=dev --file="$tmp" >/dev/null; then
+      rm -f "$tmp"
+      echo "could not write $1 to Infisical" >&2
+      exit 1
+    fi
+    rm -f "$tmp"
+  else
+    grep -v "^$1=" .env > "$tmp" || true  # no previous line is fine
+    printf '%s=%s\n' "$1" "$2" >> "$tmp"
+    mv "$tmp" .env
+  fi
+  export "$1=$2"
 }
-env_value() { grep "^$1=" .env | tail -1 | cut -d= -f2- || true; }
+# env_value NAME: the value in the store; under `infisical run` the environment is the store.
+env_value() {
+  if [ "$store" = Infisical ]; then
+    printenv "$1" || true
+  else
+    grep "^$1=" .env | tail -1 | cut -d= -f2- || true
+  fi
+}
 
 if [ -z "$(env_value FLOPPY_GARAGE_RPC_SECRET)" ]; then
   set_env FLOPPY_GARAGE_RPC_SECRET "$(openssl rand -hex 32)"
@@ -54,5 +84,5 @@ for prefix in FLOPPY_TEST_S3 FLOPPY_TEST_S3_SECOND; do
   garage bucket allow --read --write --owner "$bucket" --key "$(env_value "${prefix}_ACCESS_KEY_ID")" >/dev/null
 done
 
-set_env FLOPPY_TEST_S3_BUCKET "$bucket"
-echo "Garage ready: S3 http://127.0.0.1:4509, admin http://127.0.0.1:4540 (bucket $bucket; keys in server/.env)"
+[ "$(env_value FLOPPY_TEST_S3_BUCKET)" = "$bucket" ] || set_env FLOPPY_TEST_S3_BUCKET "$bucket"
+echo "Garage ready: S3 http://127.0.0.1:4509, admin http://127.0.0.1:4540 (bucket $bucket; keys in $store)"

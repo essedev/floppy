@@ -27,7 +27,7 @@ async def garage() -> AsyncIterator[GarageAdapter]:
     """The adapter; the test buckets and keys it made are removed afterwards."""
     token = os.environ.get("FLOPPY_GARAGE_ADMIN_TOKEN")
     if not token:
-        pytest.skip("FLOPPY_GARAGE_ADMIN_TOKEN is not set: run docker/garage-setup.sh")
+        pytest.skip("FLOPPY_GARAGE_ADMIN_TOKEN is not set: run make garage-setup")
     yield GarageAdapter(ADMIN_URL, token, timeout_seconds=5)
     await cleanup(token)
 

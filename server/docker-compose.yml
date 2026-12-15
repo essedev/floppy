@@ -1,12 +1,14 @@
 # The control plane for local development and the tests (production: deploy/): PostgreSQL 18, a pool of Valkey
-# instances (one per disk, DECISIONS #23) and the server. Secrets come from server/.env
-# (outside git); see .env.example.
+# instances (one per disk, DECISIONS #23) and the server. Secrets come from Infisical
+# (environment dev) or from server/.env when there is one (outside git; see .env.example): the
+# Makefile interpolates this file from either, and the containers get them through their
+# environment blocks, never env_file, which would read only the file. From the root:
 #
-#   docker compose up -d --build                        # migrations and bootstrap, then serve
-#   docker compose up -d db meta-1 meta-2 meta-3        # only the stores, for `uv run`
-#   docker compose --profile test up -d --build db meta-test-1 meta-test-2 meta-test-3 meta-test   # for the tests
-#   docker compose --profile meta up -d --build meta    # the meta service, to try it
-#   docker compose --profile s3 up -d garage && docker/garage-setup.sh   # a local S3 for tests
+#   make server-up                                      # migrations and bootstrap, then serve
+#   make server-test-up                                 # the stores for the tests
+#   make server-compose args="up -d db meta-1 meta-2 meta-3"          # only the stores, for `uv run`
+#   make server-compose args="--profile meta up -d --build meta"      # the meta service, to try it
+#   make garage-setup                                   # a local S3 for tests
 #
 # The image carries the patched JuiceFS built by spike/juicefs-replica/build.sh; JUICEFS_DIST
 # points at its output when it is not in the default place.
@@ -20,9 +22,9 @@ services:
     image: postgres:18
     environment:
       POSTGRES_USER: floppy_owner
-      POSTGRES_PASSWORD: ${FLOPPY_DB_OWNER_PASSWORD:?set it in server/.env}
+      POSTGRES_PASSWORD: ${FLOPPY_DB_OWNER_PASSWORD:?set it in Infisical or server/.env}
       POSTGRES_DB: floppy
-      FLOPPY_DB_APP_PASSWORD: ${FLOPPY_DB_APP_PASSWORD:?set it in server/.env}
+      FLOPPY_DB_APP_PASSWORD: ${FLOPPY_DB_APP_PASSWORD:?set it in Infisical or server/.env}
     volumes:
       - db-data:/var/lib/postgresql
       - ./docker/db-init.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
@@ -41,7 +43,7 @@ services:
   meta-1: &meta
     image: valkey/valkey:8.1.4
     command: >
-      valkey-server --requirepass ${FLOPPY_VALKEY_ADMIN_PASSWORD:?set it in server/.env}
+      valkey-server --requirepass ${FLOPPY_VALKEY_ADMIN_PASSWORD:?set it in Infisical or server/.env}
       --appendonly yes --appendfsync always --databases 2 --repl-diskless-sync-delay 0
     volumes:
       - meta-1-data:/data
@@ -142,12 +144,49 @@ services:
         condition: service_healthy
       meta-3:
         condition: service_healthy
-    env_file: .env
+    # The names of .env.example the server reads (config.py, cli.py bootstrap); the test keys
+    # of garage-setup.sh stay out. A name without a value is passed only when it is set, as
+    # env_file did: an empty string would break the typed settings.
     environment:
       FLOPPY_DATABASE_URL: postgresql+asyncpg://floppy_app:${FLOPPY_DB_APP_PASSWORD}@db:5432/floppy
       FLOPPY_MIGRATION_DATABASE_URL: postgresql+asyncpg://floppy_owner:${FLOPPY_DB_OWNER_PASSWORD}@db:5432/floppy
       # Devices reach the pool on the host's ports, the control plane on the Compose network.
       FLOPPY_META_POOL: redis://localhost:4541|redis://meta-1:6379,redis://localhost:4542|redis://meta-2:6379,redis://localhost:4543|redis://meta-3:6379
+      FLOPPY_SECRET_KEY: ${FLOPPY_SECRET_KEY:?set it in Infisical or server/.env}
+      FLOPPY_ENV:
+      FLOPPY_VALKEY_ADMIN_PASSWORD:
+      FLOPPY_META_BACKEND:
+      FLOPPY_META_CA_PEM:
+      FLOPPY_META_CA_FILE:
+      FLOPPY_META_URL:
+      FLOPPY_META_ADMIN_HOST:
+      FLOPPY_META_TOKEN:
+      FLOPPY_PUBLIC_URL:
+      FLOPPY_COOKIE_SECURE:
+      FLOPPY_MAIL_BACKEND:
+      FLOPPY_SMTP_HOST:
+      FLOPPY_SMTP_PORT:
+      FLOPPY_SMTP_USERNAME:
+      FLOPPY_SMTP_PASSWORD:
+      FLOPPY_SMTP_SENDER:
+      FLOPPY_METADATA_BACKEND:
+      FLOPPY_JUICEFS_BACKEND:
+      FLOPPY_STORAGE_BACKEND:
+      FLOPPY_GARAGE_ADMIN_URL:
+      FLOPPY_GARAGE_ADMIN_TOKEN:
+      FLOPPY_TRUSTED_PROXIES:
+      FLOPPY_MCP_ENABLED:
+      FLOPPY_APP_RELEASES_URL:
+      FLOPPY_LATEST_APP_VERSION:
+      FLOPPY_BOOTSTRAP_ORGANIZATION_NAME:
+      FLOPPY_BOOTSTRAP_ORGANIZATION_SLUG:
+      FLOPPY_BOOTSTRAP_ADMIN_EMAIL:
+      FLOPPY_BOOTSTRAP_S3_ENDPOINT:
+      FLOPPY_BOOTSTRAP_S3_REGION:
+      FLOPPY_BOOTSTRAP_MAIL_LANGUAGE:
+      FLOPPY_BOOTSTRAP_STORAGE_MODE:
+      FLOPPY_BOOTSTRAP_STORAGE_PROVIDER:
+      FLOPPY_BOOTSTRAP_STORAGE_ADMIN_CREDENTIALS:
     ports:
       - "127.0.0.1:4507:8000"
     healthcheck:
@@ -161,8 +200,8 @@ services:
     image: dxflrs/garage:v2.1.0
     profiles: [s3]
     environment:
-      GARAGE_RPC_SECRET: ${FLOPPY_GARAGE_RPC_SECRET:?run docker/garage-setup.sh}
-      GARAGE_ADMIN_TOKEN: ${FLOPPY_GARAGE_ADMIN_TOKEN:?run docker/garage-setup.sh}
+      GARAGE_RPC_SECRET: ${FLOPPY_GARAGE_RPC_SECRET:?run make garage-setup}
+      GARAGE_ADMIN_TOKEN: ${FLOPPY_GARAGE_ADMIN_TOKEN:?run make garage-setup}
     volumes:
       - ./docker/garage.toml:/etc/garage.toml:ro
       - garage-meta:/var/lib/garage/meta
