@@ -106,6 +106,8 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | app/target/debu
 
 `spike/.env` (with the PostgreSQL and Valkey passwords), `my-test.env`, `~/.floppy/config.env` and every `dist/*.zip` hold S3 keys and the SMB password: they are outside git (`*.env`, `dist/`) and are never printed, not even in a debug log. To check a file, show the key names, not the values. `package.sh` builds the zip with `umask 077`. OVH S3 keys open every bucket in the project: a tester needs a dedicated user.
 
+The control plane's development values are also in Infisical (project in `.infisical.yaml`, environment `dev`; `make secrets-check` compares the names with `server/.env.example`), and the Makefile reads them only when `server/.env` is missing. `server/.env` is still the source: `docker/garage-setup.sh` writes the test keys into it and the Compose stack in `server/` reads it, so a change there goes into Infisical too until those two read Infisical as well.
+
 ## Touch every surface
 
 A change to how the disk behaves almost always goes through several files:
